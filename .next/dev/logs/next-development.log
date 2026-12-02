@@ -1,0 +1,23 @@
+{"timestamp":"00:00:03.250","source":"Server","level":"LOG","message":"- Cache Components enabled"}
+{"timestamp":"00:00:03.250","source":"Server","level":"LOG","message":"- Partial Prefetching enabled"}
+{"timestamp":"00:00:03.250","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:05.671","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:00:07.084","source":"Server","level":"ERROR","message":"Tables listing failed: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:07.088","source":"Server","level":"ERROR","message":"Tables listing failed: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:08.626","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:00:08.659","source":"Server","level":"ERROR","message":"Tables listing failed: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:08.673","source":"Server","level":"ERROR","message":"Tables listing failed: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:10.057","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:00:10.173","source":"Server","level":"ERROR","message":"Dashboard API error: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:10.175","source":"Server","level":"ERROR","message":"Dashboard API error: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:14.137","source":"Server","level":"ERROR","message":"Dashboard API error: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:14.674","source":"Server","level":"ERROR","message":"Dashboard API error: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:14.805","source":"Server","level":"ERROR","message":"Dashboard API error: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:14.956","source":"Server","level":"ERROR","message":"Dashboard API error: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:15.097","source":"Server","level":"ERROR","message":"Dashboard API error: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:15.250","source":"Server","level":"ERROR","message":"Dashboard API error: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:15.397","source":"Server","level":"ERROR","message":"Dashboard API error: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:15.527","source":"Server","level":"ERROR","message":"Dashboard API error: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:40.526","source":"Server","level":"ERROR","message":"Dashboard API error: Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}
+{"timestamp":"00:00:52.373","source":"Server","level":"LOG","message":"  Reload env: .env.local"}
+{"timestamp":"00:00:57.348","source":"Server","level":"LOG","message":"  Reload env: .env.local"}
