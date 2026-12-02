@@ -1,3 +1,6 @@
+<img width="1902" height="925" alt="Screenshot 2026-12-02 at 15 02 37" src="https://github.com/user-attachments/assets/dc21dea0-39b8-4bf4-970f-3e14b9b22d29" />
+
+
 # PostgreSQL Manager
 
 A custom PostgreSQL database management platform built with **Next.js**, designed to connect to and manage a self-hosted PostgreSQL server.
