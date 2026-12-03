@@ -1,6 +1,10 @@
 {
+  "/_not-found/page": "app/_not-found/page.js",
   "/api/dashboard/route": "app/api/dashboard/route.js",
+  "/api/databases/route": "app/api/databases/route.js",
+  "/api/table-data/route": "app/api/table-data/route.js",
   "/api/tables/route": "app/api/tables/route.js",
+  "/databases/page": "app/databases/page.js",
   "/page": "app/page.js",
   "/table-editor/page": "app/table-editor/page.js"
 }
