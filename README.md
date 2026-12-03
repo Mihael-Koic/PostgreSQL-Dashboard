@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<img width="1902" height="925" alt="Screenshot 2026-12-02 at 15 02 37" src="https://github.com/user-attachments/assets/dc21dea0-39b8-4bf4-970f-3e14b9b22d29" />
+
+
+# PostgreSQL Manager
+
+A custom PostgreSQL database management platform built with **Next.js**, designed to connect to and manage a self-hosted PostgreSQL server.
+
+## About the Project
+
+The goal of this project is to build and maintain a fully independent PostgreSQL server infrastructure, without relying on third-party backend platforms such as Supabase.
+
+The project includes developing a custom web-based dashboard that connects directly to the PostgreSQL server and provides tools for managing databases, tables, SQL queries, users, and other database operations.
+
+The long-term goal is to create a platform with functionality similar to the Supabase Dashboard, while maintaining full control over the PostgreSQL server, API, and infrastructure.
+
+## Main Goals
+
+- **Own PostgreSQL Server** – Set up and manage a self-hosted PostgreSQL server.
+- **Database Connection** – Establish a secure connection between the web application and PostgreSQL.
+- **Dashboard** – Build a modern interface for managing the PostgreSQL server.
+- **Database Management** – Create, view, and manage databases.
+- **Table Editor** – Create tables, define columns, edit records, and manage table structures.
+- **SQL Editor** – Write and execute SQL queries directly from the dashboard.
+- **REST API** – Develop and manage a custom API connected to PostgreSQL.
+- **Users & Roles** – Manage database users and permissions.
+- **Security** – Implement authentication, authorization, and secure database access.
+- **Backups** – Add database backup and restore functionality.
+
+## Technology Stack
+
+- **Next.js** – Web application and dashboard
+- **TypeScript** – Application development
+- **Tailwind CSS** – User interface styling
+- **PostgreSQL** – Self-hosted relational database
+- **Node.js** – Backend functionality
+- **Docker** – Containerization and server deployment
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone the repository
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone YOUR_REPOSITORY_URL
+cd postgres-manager
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Install dependencies
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. Configure PostgreSQL
 
-## Learn More
+You need your own running PostgreSQL server.
 
-To learn more about Next.js, take a look at the following resources:
+Configure the database connection using a `.env.local` file:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```env
+PGHOST=localhost
+PGPORT=5432
+PGUSER=postgres
+PGPASSWORD=your_password
+PGDATABASE=postgres
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Replace the example values with your PostgreSQL server credentials.
 
-## Deploy on Vercel
+**Important:** Never commit `.env.local` or expose database credentials in a public repository.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 4. Start the development server
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run dev -- -p 3001
+```
+
+Open [http://localhost:3001](http://localhost:3001) in your browser.
+
+## Project Structure
+
+```text
+postgres-manager/
+├── src/
+│   ├── app/
+│   │   ├── api/          # Backend API routes
+│   │   ├── databases/    # Database management
+│   │   ├── table-editor/ # Table editor
+│   │   ├── sql-editor/   # SQL editor
+│   │   └── page.tsx      # Main dashboard
+│   └── lib/
+│       └── db.ts         # PostgreSQL connection
+├── public/
+├── .env.local            # Local environment variables
+└── package.json
+```
+
+## Development Status
+
+This project is under active development. Features are being implemented step by step, with the goal of creating a complete self-hosted PostgreSQL management platform.
+
+## Vision
+
+Build an independent alternative to hosted database platforms by combining a self-hosted PostgreSQL server, a custom REST API, and a fully functional database management dashboard.
+
+**Full control. Own infrastructure. Your PostgreSQL server.**
