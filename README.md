@@ -1,5 +1,3 @@
-# PostgreSQL Manager
-
 <p align="center">
   <img width="1902" height="920" alt="PostgreSQL Manager Dashboard" src="https://github.com/user-attachments/assets/c80475e6-b7cb-45f7-9c56-c113369d3b45" />
 </p>
