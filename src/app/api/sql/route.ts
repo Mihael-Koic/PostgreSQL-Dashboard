@@ -1,11 +1,12 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { pool } from "@/lib/db";
+import { createDatabasePool } from "@/lib/pg-utils";
 
 export async function POST(request: NextRequest) {
   let databasePool: Pool | null = null;
-  let client: Awaited<ReturnType<Pool["connect"]>> | null = null;
+  let client: PoolClient | null = null;
 
   const startedAt = Date.now();
 
@@ -55,23 +56,17 @@ export async function POST(request: NextRequest) {
     }
 
     // Povezivanje s odabranom bazom
-    databasePool = new Pool({
-      host: process.env.PGHOST,
-      port: Number(process.env.PGPORT || 5432),
-      user: process.env.PGUSER,
-      password: process.env.PGPASSWORD,
-      database,
-      max: 1,
-      connectionTimeoutMillis: 5000,
-    });
+    databasePool = await createDatabasePool(database, 1);
 
     client = await databasePool.connect();
 
+    const sessionClient: PoolClient = client;
+
     // Ograničenje trajanja upita na 15 sekundi
-    await client.query("SET statement_timeout = '15s'");
+    await sessionClient.query("SET statement_timeout = '15s'");
 
     // Izvršavanje SQL naredbe
-    const rawResult = await client.query(sql);
+    const rawResult = await sessionClient.query(sql);
 
     const resultList = Array.isArray(rawResult)
       ? rawResult
@@ -80,7 +75,7 @@ export async function POST(request: NextRequest) {
     const results = resultList.map((result) => ({
       command: result.command,
       rowCount: result.rowCount,
-      columns: result.fields?.map((field) => ({
+      columns: result.fields?.map((field: { name: string; dataTypeID: number }) => ({
         name: field.name,
         dataTypeID: field.dataTypeID,
       })) || [],

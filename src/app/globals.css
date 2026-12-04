@@ -1,26 +1,156 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #ffffff;
+  --sidebar: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #f8f9fa;
+  --panel-3: #f1f3f5;
+  --code-bg: #f8f9fa;
+  --row: #ffffff;
+  --fg: #374151;
+  --fg-strong: #111827;
+  --text-2: #374151;
+  --muted: #4b5563;
+  --muted-2: #374151;
+  --muted-3: #4b5563;
+  --border: #e5e7eb;
+  --border-2: #d1d5db;
+  --border-3: #eef0f1;
+  --border-4: #d1d5db;
+  --border-5: #f3f4f6;
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-soft: #c2410c;
+  --accent-contrast: #ffffff;
+  --accent-muted: color-mix(in srgb, var(--accent) 10%, white);
+  --hover: color-mix(in srgb, var(--accent) 5%, white);
+  --overlay: rgba(17, 24, 39, 0.45);
+  --shadow: rgba(17, 24, 39, 0.16);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0b0b0c;
+  --sidebar: #101011;
+  --panel: #151516;
+  --panel-2: #1b1b1c;
+  --panel-3: #232324;
+  --code-bg: #101011;
+  --row: #151516;
+  --fg: #d1d5db;
+  --fg-strong: #f9fafb;
+  --text-2: #cbd5d1;
+  --muted: #9ca3af;
+  --muted-2: #b0b7c0;
+  --muted-3: #828892;
+  --border: #2d2d30;
+  --border-2: #424247;
+  --border-3: #252527;
+  --border-4: #49494f;
+  --border-5: #202022;
+  --accent: #fb923c;
+  --accent-hover: #f97316;
+  --accent-soft: #fdba74;
+  --accent-contrast: #2a1200;
+  --accent-muted: color-mix(in srgb, var(--accent) 20%, var(--panel));
+  --hover: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  --overlay: rgba(0, 0, 0, 0.78);
+  --shadow: rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+[data-accent="green"] {
+  --accent: #137a52;
+  --accent-hover: #106844;
+  --accent-soft: #137a52;
+  --accent-contrast: #ffffff;
+}
+
+[data-theme="dark"][data-accent="green"] {
+  --accent: #3ecf8e;
+  --accent-hover: #32b77d;
+  --accent-soft: #5bdba2;
+  --accent-contrast: #062417;
+}
+
+[data-accent="blue"] {
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #1d4ed8;
+  --accent-contrast: #ffffff;
+}
+
+[data-theme="dark"][data-accent="blue"] {
+  --accent: #60a5fa;
+  --accent-hover: #3b82f6;
+  --accent-soft: #93c5fd;
+  --accent-contrast: #0a192d;
+}
+
+[data-accent="purple"] {
+  --accent: #7e22ce;
+  --accent-hover: #6b21a8;
+  --accent-soft: #7e22ce;
+  --accent-contrast: #ffffff;
+}
+
+[data-theme="dark"][data-accent="purple"] {
+  --accent: #c084fc;
+  --accent-hover: #a855f7;
+  --accent-soft: #d8b4fe;
+  --accent-contrast: #220d35;
+}
+
+[data-accent="rose"] {
+  --accent: #be123c;
+  --accent-hover: #9f1239;
+  --accent-soft: #be123c;
+  --accent-contrast: #ffffff;
+}
+
+[data-theme="dark"][data-accent="rose"] {
+  --accent: #fb7185;
+  --accent-hover: #f43f5e;
+  --accent-soft: #fda4af;
+  --accent-contrast: #3d1720;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { background: var(--bg); }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+* { scrollbar-color: var(--border-2) var(--panel); scrollbar-width: thin; }
+select option { background: var(--panel); color: var(--fg); }
+input[type="checkbox"] { accent-color: var(--accent); }
+input, textarea, select, button { font: inherit; }
+input, textarea, select { background-color: var(--panel); color: var(--fg); border-color: var(--border); }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button, a { -webkit-tap-highlight-color: transparent; }
+pre, code, kbd, samp { font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; }
+pre { color: var(--fg); background: var(--code-bg); }
+
+/* Reusable dense admin layout */
+.page-shell { margin-inline: auto; width: 100%; max-width: 1500px; padding: 1.25rem; }
+@media (min-width: 640px) { .page-shell { padding: 2rem; } }
+.panel { border: 1px solid var(--border); border-radius: 1rem; background: var(--panel); }
+.muted { color: var(--muted); }
+.accent { color: var(--accent); }
+.code-block { overflow-x: auto; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--code-bg); padding: 1rem; font-size: 0.75rem; line-height: 1.55; white-space: pre; }
+.sql-editor { min-height: 22rem; width: 100%; resize: vertical; border-radius: 0.75rem; border: 1px solid var(--border); background: var(--code-bg); padding: 1rem 1rem 1rem 3.25rem; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.8125rem; line-height: 1.65; tab-size: 2; }
+.editor-wrap { position: relative; }
+.editor-gutter { pointer-events: none; position: absolute; top: 1rem; left: 0; width: 2.75rem; padding-right: 0.5rem; text-align: right; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.75rem; line-height: 1.65; color: var(--muted); user-select: none; }
+.log-line { display: grid; grid-template-columns: 5rem 4rem 7rem minmax(12rem, 1fr); gap: 0.75rem; border-bottom: 1px solid var(--border); padding: 0.65rem 1rem; font-size: 0.75rem; }
+@media (max-width: 768px) { .log-line { grid-template-columns: 4rem minmax(10rem, 1fr); } }

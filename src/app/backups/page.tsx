@@ -1,0 +1,580 @@
+"use client";
+
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Database,
+  Download,
+  FileArchive,
+  HardDrive,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
+import AppShell from "@/components/app-shell";
+import {
+  Alert,
+  Badge,
+  EmptyState,
+  Modal,
+  PageHeader,
+  Panel,
+  PanelHeader,
+  StatCard,
+  TableSkeleton,
+} from "@/components/ui";
+import { formatBytes, formatDateTime, formatRelativeTime } from "@/lib/format";
+
+type BackupFile = {
+  name: string;
+  size: number;
+  createdAt: string;
+  modifiedAt: string;
+};
+
+type BackupsResponse = {
+  success: boolean;
+  directory: string;
+  files: BackupFile[];
+  totalSize: number;
+  binaries: {
+    pgDump: string | null;
+    psql: string | null;
+  };
+  error?: string;
+};
+
+type DatabaseInfo = {
+  name: string;
+};
+
+export default function BackupsPage() {
+  const [data, setData] = useState<BackupsResponse | null>(null);
+  const [databases, setDatabases] = useState<DatabaseInfo[]>([]);
+  const [selectedDatabase, setSelectedDatabase] = useState("");
+
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  const [restoreFile, setRestoreFile] = useState<BackupFile | null>(null);
+  const [targetDatabase, setTargetDatabase] = useState("");
+
+  const loadBackups = useCallback(async (manual = false) => {
+    if (manual) setRefreshing(true);
+    else setLoading(true);
+
+    setError("");
+
+    try {
+      const response = await fetch("/api/backups", { cache: "no-store" });
+      const result = (await response.json()) as BackupsResponse;
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Could not load backups.");
+      }
+
+      setData(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load backups.");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  const loadDatabases = useCallback(async () => {
+    try {
+      const response = await fetch("/api/databases", { cache: "no-store" });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) return;
+
+      const list: DatabaseInfo[] = result.databases || [];
+      setDatabases(list);
+      setSelectedDatabase((current) => {
+        if (list.some((item) => item.name === current)) return current;
+
+        return list.find((item) => item.name === "postgres")?.name ?? list[0]?.name ?? "";
+      });
+    } catch {
+      // The backups list still works without the database picker.
+    }
+  }, []);
+
+  useEffect(() => {
+    loadBackups();
+    loadDatabases();
+  }, [loadBackups, loadDatabases]);
+
+  const canCreate = Boolean(data?.binaries.pgDump);
+  const canRestore = Boolean(data?.binaries.psql);
+  const toolsReady = canCreate && canRestore;
+
+  const stats = useMemo(
+    () => ({
+      files: data?.files.length ?? 0,
+      totalSize: data?.totalSize ?? 0,
+      latest: data?.files[0] ?? null,
+    }),
+    [data],
+  );
+
+  async function createBackup(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!selectedDatabase) return;
+
+    setBusy(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/backups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create",
+          database: selectedDatabase,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Could not create backup.");
+      }
+
+      setMessage(result.message || "Backup created.");
+      await loadBackups();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create backup.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteBackup(file: BackupFile) {
+    const confirmed = window.confirm(
+      `Delete backup "${file.name}"?\n\nThis removes the file from disk and cannot be undone.`,
+    );
+
+    if (!confirmed) return;
+
+    setBusy(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/backups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", file: file.name }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Could not delete backup.");
+      }
+
+      setMessage(result.message || "Backup deleted.");
+      await loadBackups();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete backup.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function openRestore(file: BackupFile) {
+    const base = file.name.replace(/\.sql$/i, "").replace(/[^a-zA-Z0-9_]/g, "_");
+    setRestoreFile(file);
+    setTargetDatabase(`${base}_restore`.slice(0, 60));
+    setError("");
+    setMessage("");
+  }
+
+  async function restoreBackup(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!restoreFile || !targetDatabase.trim()) return;
+
+    setBusy(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/backups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "restore",
+          file: restoreFile.name,
+          targetDatabase: targetDatabase.trim(),
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Could not restore backup.");
+      }
+
+      setMessage(result.message || "Backup restored.");
+      setRestoreFile(null);
+      await Promise.all([loadBackups(), loadDatabases()]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not restore backup.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AppShell>
+      <div className="mx-auto max-w-[1500px] p-5 sm:p-8">
+        <PageHeader
+          title="Backups"
+          description="Create plain-SQL dumps with pg_dump and restore them into a new database."
+          actions={
+            <button
+              onClick={() => loadBackups(true)}
+              disabled={loading || refreshing}
+              className="flex items-center gap-2 rounded-md border border-[var(--border-4)] px-3 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--panel-2)] disabled:opacity-50"
+            >
+              <RefreshCw
+                size={14}
+                className={refreshing ? "animate-spin" : ""}
+              />
+              Refresh
+            </button>
+          }
+        />
+
+        {error && (
+          <Alert tone="error" onClose={() => setError("")}>
+            {error}
+          </Alert>
+        )}
+
+        {message && (
+          <Alert tone="success" onClose={() => setMessage("")}>
+            {message}
+          </Alert>
+        )}
+
+        {data && !toolsReady && (
+          <Alert tone="warning">
+            <strong>PostgreSQL client tools are missing.</strong>{" "}
+            {!canCreate && (
+              <>
+                <code className="font-mono">pg_dump</code> is needed to create
+                backups.{" "}
+              </>
+            )}
+            {!canRestore && (
+              <>
+                <code className="font-mono">psql</code> is needed to restore
+                them.{" "}
+              </>
+            )}
+            Install the client tools or set{" "}
+            <code className="font-mono">PG_DUMP_PATH</code> and{" "}
+            <code className="font-mono">PSQL_PATH</code> in{" "}
+            <code className="font-mono">.env.local</code>.
+          </Alert>
+        )}
+
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            label="Backup files"
+            value={loading ? "..." : stats.files}
+            detail="SQL dumps in the backup folder"
+            icon={FileArchive}
+          />
+          <StatCard
+            label="Total size"
+            value={loading ? "..." : formatBytes(stats.totalSize)}
+            detail="On local disk"
+            icon={HardDrive}
+          />
+          <StatCard
+            label="Latest backup"
+            value={
+              loading
+                ? "..."
+                : stats.latest
+                  ? formatRelativeTime(stats.latest.modifiedAt)
+                  : "—"
+            }
+            detail={stats.latest?.name ?? "No backups yet"}
+            icon={RotateCcw}
+          />
+          <StatCard
+            label="Client tools"
+            value={
+              loading
+                ? "..."
+                : toolsReady
+                  ? "Ready"
+                  : canCreate || canRestore
+                    ? "Partial"
+                    : "Missing"
+            }
+            detail={`${canCreate ? "pg_dump" : "no pg_dump"} · ${
+              canRestore ? "psql" : "no psql"
+            }`}
+            icon={Database}
+            accent={toolsReady ? "text-[var(--accent)]" : "text-amber-400"}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+          <Panel className="xl:col-span-2">
+            <PanelHeader
+              title="Stored backups"
+              description={data?.directory ?? "Backup directory"}
+              actions={
+                <Badge tone={canCreate ? "green" : "amber"}>
+                  {canCreate ? "pg_dump ready" : "pg_dump missing"}
+                </Badge>
+              }
+            />
+
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-xs">
+                <thead className="bg-[var(--row)] text-[var(--muted)]">
+                  <tr>
+                    <th className="px-5 py-4 font-medium">File</th>
+                    <th className="px-5 py-4 font-medium">Size</th>
+                    <th className="px-5 py-4 font-medium">Created</th>
+                    <th className="px-5 py-4 text-right font-medium">Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody className="divide-y divide-[var(--border-3)]">
+                  {loading && <TableSkeleton rows={4} columns={4} />}
+
+                  {!loading &&
+                    data?.files.map((file) => (
+                      <tr
+                        key={file.name}
+                        className="transition hover:bg-[var(--panel-2)]"
+                      >
+                        <td className="max-w-[320px] px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--accent)]/10">
+                              <FileArchive
+                                size={16}
+                                className="text-[var(--accent)]"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="truncate font-mono text-[11px] text-[var(--fg-strong)]">
+                                {file.name}
+                              </div>
+                              <div className="mt-0.5 text-[10px] text-[var(--muted-3)]">
+                                {formatDateTime(file.modifiedAt)}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="px-5 py-4 text-[var(--text-2)]">
+                          {formatBytes(file.size)}
+                        </td>
+
+                        <td className="px-5 py-4 text-[var(--muted-2)]">
+                          {formatRelativeTime(file.createdAt)}
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <div className="flex flex-wrap items-center justify-end gap-2">
+                            <a
+                              href={`/api/backups/${encodeURIComponent(file.name)}`}
+                              className="rounded-md border border-[var(--border-2)] p-2 text-[var(--text-2)] transition hover:bg-[var(--hover)]"
+                              title="Download backup"
+                            >
+                              <Download size={13} />
+                            </a>
+
+                            <button
+                              onClick={() => openRestore(file)}
+                              disabled={busy || !canRestore}
+                              className="rounded-md border border-[var(--border-2)] px-2.5 py-1.5 text-[10px] text-[var(--text-2)] transition hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-30"
+                            >
+                              Restore
+                            </button>
+
+                            <button
+                              onClick={() => deleteBackup(file)}
+                              disabled={busy}
+                              className="rounded-md border border-red-500/20 px-2.5 py-1.5 text-[10px] text-red-400 transition hover:bg-red-500/10 disabled:opacity-30"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+
+                  {!loading && !data?.files.length && (
+                    <tr>
+                      <td colSpan={4}>
+                        <EmptyState
+                          icon={FileArchive}
+                          title="No backups yet"
+                          description="Create your first backup using the form on the right."
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+
+          <div className="space-y-5">
+            <Panel>
+              <PanelHeader
+                title="Create backup"
+                description="Runs pg_dump with --no-owner and --no-privileges."
+              />
+
+              <form onSubmit={createBackup} className="space-y-4 p-5">
+                <div>
+                  <label className="mb-2 block text-xs font-medium text-[var(--text-2)]">
+                    Database
+                  </label>
+                  <select
+                    value={selectedDatabase}
+                    onChange={(event) => setSelectedDatabase(event.target.value)}
+                    required
+                    className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--fg-strong)] outline-none focus:border-[var(--accent)]/60"
+                  >
+                    {databases.length === 0 && (
+                      <option value="">No databases found</option>
+                    )}
+                    {databases.map((database) => (
+                      <option key={database.name} value={database.name}>
+                        {database.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={busy || !selectedDatabase || !canCreate}
+                  className="flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-contrast)] transition hover:bg-[var(--accent-hover)] disabled:opacity-40"
+                >
+                  {busy ? (
+                    <RefreshCw size={14} className="animate-spin" />
+                  ) : (
+                    <Plus size={14} />
+                  )}
+                  {busy ? "Working..." : "Create backup"}
+                </button>
+
+                <p className="text-[10px] leading-relaxed text-[var(--muted-3)]">
+                  Dumps are written to{" "}
+                  <code className="font-mono">
+                    {data?.directory ?? "backups/"}
+                  </code>
+                  . Large databases may take a while; the request times out after
+                  10 minutes.
+                </p>
+              </form>
+            </Panel>
+
+            <Panel>
+              <PanelHeader
+                title="Restore safety"
+                description="Restores are non-destructive."
+              />
+
+              <div className="space-y-3 p-5 text-[11px] leading-relaxed text-[var(--muted)]">
+                <p className="flex gap-2">
+                  <CheckCircle2
+                    size={14}
+                    className="mt-0.5 shrink-0 text-[var(--accent)]"
+                  />
+                  A restore always creates a new database. Existing databases
+                  are never overwritten.
+                </p>
+                <p className="flex gap-2">
+                  <AlertTriangle
+                    size={14}
+                    className="mt-0.5 shrink-0 text-amber-400"
+                  />
+                  If psql fails, the new database is dropped again so no partial
+                  restore is left behind.
+                </p>
+              </div>
+            </Panel>
+          </div>
+        </div>
+      </div>
+
+      {restoreFile && (
+        <Modal
+          title="Restore backup"
+          description={`Restore ${restoreFile.name} into a brand-new database.`}
+          onClose={() => !busy && setRestoreFile(null)}
+          footer={
+            <>
+              <button
+                type="button"
+                onClick={() => setRestoreFile(null)}
+                disabled={busy}
+                className="rounded-md border border-[var(--border-2)] px-4 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--hover)] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="restore-form"
+                disabled={busy || !targetDatabase.trim()}
+                className="flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-contrast)] transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
+              >
+                {busy ? (
+                  <RefreshCw size={14} className="animate-spin" />
+                ) : (
+                  <RotateCcw size={14} />
+                )}
+                {busy ? "Restoring..." : "Restore"}
+              </button>
+            </>
+          }
+        >
+          <form id="restore-form" onSubmit={restoreBackup} className="space-y-4">
+            <div>
+              <label className="mb-2 block text-xs font-medium text-[var(--text-2)]">
+                New database name
+              </label>
+              <input
+                autoFocus
+                value={targetDatabase}
+                onChange={(event) => setTargetDatabase(event.target.value)}
+                pattern="[a-zA-Z_][a-zA-Z0-9_\-]{0,62}"
+                maxLength={63}
+                required
+                className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] px-3 py-2.5 font-mono text-xs outline-none focus:border-[var(--accent)]/60"
+              />
+              <p className="mt-1 text-[10px] text-[var(--muted-3)]">
+                Must not already exist. Letters, numbers, underscores and dashes
+                only.
+              </p>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </AppShell>
+  );
+}

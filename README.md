@@ -1,105 +1,179 @@
-<img width="1902" height="925" alt="Screenshot 2026-12-02 at 15 02 37" src="https://github.com/user-attachments/assets/dc21dea0-39b8-4bf4-970f-3e14b9b22d29" />
+<p align="center">
+  <img width="1200" alt="PostgreSQL Manager dashboard" src="https://github.com/user-attachments/assets/dc21dea0-39b8-4bf4-970f-3e14b9b22d29" />
+</p>
 
+<h1 align="center">PostgreSQL Manager</h1>
 
-# PostgreSQL Manager
+<p align="center">
+  A self-hosted, open-source dashboard for managing your PostgreSQL server.
+  Run it on your own machine or infrastructure and connect it to the database you choose.
+</p>
 
-A custom PostgreSQL database management platform built with **Next.js**, designed to connect to and manage a self-hosted PostgreSQL server.
+<p align="center">
+  <a href="https://github.com/Mihael-Koic/PostgreSQL-Dashboard/blob/main/LICENSE">MIT License</a>
+  ·
+  <a href="https://github.com/Mihael-Koic/PostgreSQL-Dashboard/issues">Report a bug or request a feature</a>
+</p>
 
-## About the Project
+## What it does
 
-The goal of this project is to build and maintain a fully independent PostgreSQL server infrastructure, without relying on third-party backend platforms such as Supabase.
+- **Dashboard** — server metrics, connections, storage, database counts and largest tables.
+- **Database management** — list, create and drop databases.
+- **Table Editor** — browse tables, edit/insert/delete rows, export CSV, and manage columns, indexes and constraints.
+- **Row-level security** — enable RLS and Force RLS, and create, edit and delete PostgreSQL policies.
+- **SQL Editor** — run SQL, review query history and export results.
+- **Users & Roles** — manage PostgreSQL roles and their login privileges.
+- **Security overview** — inspect SSL/TLS, role information, RLS status, `pg_hba.conf` rules and extensions.
+- **Backups** — create and download `pg_dump` backups, and restore into a new database.
+- **API** — authenticated route handlers with examples in the built-in API documentation at `/api-docs`.
+- **Appearance** — choose a light or dark theme, accent color and interface language.
 
-The project includes developing a custom web-based dashboard that connects directly to the PostgreSQL server and provides tools for managing databases, tables, SQL queries, users, and other database operations.
+The application connects directly to PostgreSQL. Database credentials are entered at login and held in an encrypted, HTTP-only session cookie; this project does not require a hosted backend service.
 
-The long-term goal is to create a platform with functionality similar to the Supabase Dashboard, while maintaining full control over the PostgreSQL server, API, and infrastructure.
+## Requirements
 
-## Main Goals
+- **Node.js 20.9 or later**
+- **PostgreSQL** reachable from the machine running this application
+- `pg_dump` and `psql` for backup and restore features (optional for other features)
+- Git, to clone the repository
 
-- **Own PostgreSQL Server** – Set up and manage a self-hosted PostgreSQL server.
-- **Database Connection** – Establish a secure connection between the web application and PostgreSQL.
-- **Dashboard** – Build a modern interface for managing the PostgreSQL server.
-- **Database Management** – Create, view, and manage databases.
-- **Table Editor** – Create tables, define columns, edit records, and manage table structures.
-- **SQL Editor** – Write and execute SQL queries directly from the dashboard.
-- **REST API** – Develop and manage a custom API connected to PostgreSQL.
-- **Users & Roles** – Manage database users and permissions.
-- **Security** – Implement authentication, authorization, and secure database access.
-- **Backups** – Add database backup and restore functionality.
+## Quick start
 
-## Technology Stack
-
-- **Next.js** – Web application and dashboard
-- **TypeScript** – Application development
-- **Tailwind CSS** – User interface styling
-- **PostgreSQL** – Self-hosted relational database
-- **Node.js** – Backend functionality
-- **Docker** – Containerization and server deployment
-
-## Getting Started
-
-### 1. Clone the repository
+### 1. Get the code
 
 ```bash
-git clone YOUR_REPOSITORY_URL
-cd postgres-manager
+git clone https://github.com/Mihael-Koic/PostgreSQL-Dashboard.git
+cd PostgreSQL-Dashboard
 ```
+
+You can also use GitHub's **Code → Download ZIP** option.
 
 ### 2. Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
-### 3. Configure PostgreSQL
+### 3. Configure the application
 
-You need your own running PostgreSQL server.
+Copy the example file and edit `.env.local`:
 
-Configure the database connection using a `.env.local` file:
+```bash
+cp .env.example .env.local
+```
+
+At minimum, choose a strong session secret before using the app beyond local development:
 
 ```env
+AUTH_SECRET=replace_with_a_long_random_secret
+```
+
+Generate a secret with Node.js:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+```
+
+Optional configuration:
+
+```env
+# These values prefill the login form; the submitted credentials open the PostgreSQL session.
 PGHOST=localhost
 PGPORT=5432
 PGUSER=postgres
-PGPASSWORD=your_password
 PGDATABASE=postgres
+
+# Optional fallback for the session encryption key. Prefer AUTH_SECRET above.
+# PGPASSWORD=
+
+# Backup location; defaults to ./backups
+BACKUP_DIR=/absolute/path/to/backups
+
+# Set these if PostgreSQL client tools are not on PATH
+PG_DUMP_PATH=/path/to/pg_dump
+PSQL_PATH=/path/to/psql
+
+# Restrict browser API access to your frontend's origin when needed
+CORS_ORIGIN=https://your-app.example.com
 ```
 
-Replace the example values with your PostgreSQL server credentials.
-
-**Important:** Never commit `.env.local` or expose database credentials in a public repository.
+`AUTH_SECRET` must be set to a unique, random value in production. Do not rely on the development fallback. Never commit `.env.local` or real credentials; `.env.local` is ignored by Git, while `.env.example` is safe to share.
 
 ### 4. Start the development server
 
 ```bash
-npm run dev -- -p 3001
+npm run dev
 ```
 
-Open [http://localhost:3001](http://localhost:3001) in your browser.
+Open [http://localhost:3000](http://localhost:3000) and sign in with the PostgreSQL host, port, database, role and password you want the dashboard to use. If port 3000 is already in use:
 
-## Project Structure
+```bash
+npm run dev -- --port 3001
+```
+
+The PostgreSQL server must be reachable **from the application host**. Use a PostgreSQL role with only the permissions you need; some administrative screens require elevated privileges.
+
+### 5. Build and run for production
+
+Set a production `AUTH_SECRET`, configure HTTPS at your reverse proxy, then run:
+
+```bash
+npm run build
+npm start
+```
+
+## PostgreSQL client tools
+
+The Backups page checks whether `pg_dump` and `psql` are available.
+
+- **macOS (Homebrew):** `brew install libpq`. If the binaries are not on `PATH`, set `PG_DUMP_PATH` and `PSQL_PATH` in `.env.local`. Common paths are `/opt/homebrew/opt/libpq/bin/` on Apple Silicon and `/usr/local/opt/libpq/bin/` on Intel Macs.
+- **Debian/Ubuntu:** install the client tools with `sudo apt install postgresql-client`.
+- **Windows:** install PostgreSQL command-line tools and add their `bin` directory to `PATH`, or set both binary path variables.
+
+Use client tools compatible with the PostgreSQL server version where possible.
+
+## Security
+
+This is a powerful database administration tool. It can execute arbitrary SQL and perform operations using the privileges of the PostgreSQL role supplied at login.
+
+- Keep the dashboard on a trusted network. Do not expose it directly to the public internet.
+- Use HTTPS/TLS through a properly configured reverse proxy for remote access.
+- Set a unique, long `AUTH_SECRET` in every production deployment.
+- Prefer a dedicated PostgreSQL role with limited privileges over the `postgres` superuser.
+- Treat API bearer tokens as passwords. Use secure storage for application integrations.
+- CORS is not authentication; keep authentication enabled and restrict `CORS_ORIGIN` for browser-based integrations.
+- Backups are plain SQL files and may contain sensitive data. Protect and regularly clean the backup directory.
+- Enabling RLS without suitable policies can deny access to rows. Review policies before enabling RLS or Force RLS.
+
+## Development
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+Contributions are welcome. For larger changes, open an issue first to discuss the approach. For bug reports, include the affected page, steps to reproduce, expected behavior and relevant sanitized logs. Never include passwords, API tokens, connection strings or database contents.
+
+## Project structure
 
 ```text
-postgres-manager/
-├── src/
-│   ├── app/
-│   │   ├── api/          # Backend API routes
-│   │   ├── databases/    # Database management
-│   │   ├── table-editor/ # Table editor
-│   │   ├── sql-editor/   # SQL editor
-│   │   └── page.tsx      # Main dashboard
-│   └── lib/
-│       └── db.ts         # PostgreSQL connection
-├── public/
-├── .env.local            # Local environment variables
-└── package.json
+src/
+├── app/
+│   ├── api/                 # Authenticated API route handlers
+│   │   └── table-admin/     # RLS, policy and table-structure operations
+│   ├── table-editor/        # Table and row editor
+│   ├── sql-editor/          # SQL editor and query history
+│   ├── databases/           # Database management
+│   ├── users/               # PostgreSQL roles
+│   ├── security/            # Security overview
+│   ├── backups/             # Backup and restore interface
+│   ├── settings/            # Runtime and environment settings
+│   └── api-docs/            # API reference and integration examples
+├── components/              # Shared application shell and UI panels
+└── lib/                     # Database, session, backup and utility code
 ```
 
-## Development Status
+## License
 
-This project is under active development. Features are being implemented step by step, with the goal of creating a complete self-hosted PostgreSQL management platform.
-
-## Vision
-
-Build an independent alternative to hosted database platforms by combining a self-hosted PostgreSQL server, a custom REST API, and a fully functional database management dashboard.
-
-**Full control. Own infrastructure. Your PostgreSQL server.**
+This project is distributed under the [MIT License](./LICENSE). You may use, modify and redistribute it under the terms of that license.

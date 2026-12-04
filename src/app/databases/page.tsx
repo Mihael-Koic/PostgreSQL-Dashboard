@@ -2,6 +2,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import AppShell from "@/components/app-shell";
 import {
   AlertCircle,
   CheckCircle2,
@@ -161,49 +162,43 @@ export default function DatabasesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#111318] text-white">
-      <header className="flex h-[68px] items-center justify-between border-b border-[#292d35] px-5 sm:px-8">
-        <div className="flex items-center gap-3 text-sm">
-          <span className="text-[#858d9a]">My PostgreSQL</span>
-          <span className="text-[#555d69]">/</span>
-          <span className="font-medium">Databases</span>
-        </div>
-
-        <button
-          onClick={() => loadDatabases(true)}
-          disabled={loading || refreshing}
-          className="flex items-center gap-2 rounded-md border border-[#30343d] px-3 py-2 text-xs text-[#c5cad2] transition hover:bg-[#20232b] disabled:opacity-50"
-        >
-          <RefreshCw
-            size={14}
-            className={refreshing ? "animate-spin" : ""}
-          />
-          Refresh
-        </button>
-      </header>
-
-      <main className="mx-auto max-w-[1500px] p-5 sm:p-8">
+    <AppShell>
+      <div className="mx-auto max-w-[1500px] p-5 sm:p-8">
         <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
               Databases
             </h1>
-            <p className="mt-1 text-sm text-[#858d9a]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Pregled i upravljanje PostgreSQL bazama podataka.
             </p>
           </div>
 
-          <button
-            onClick={() => {
-              setError("");
-              setMessage("");
-              setShowCreate(true);
-            }}
-            className="flex items-center justify-center gap-2 rounded-md bg-[#3ecf8e] px-4 py-2.5 text-xs font-semibold text-[#10251c] transition hover:bg-[#35b87d]"
-          >
-            <Plus size={15} />
-            Create database
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => loadDatabases(true)}
+              disabled={loading || refreshing}
+              className="flex items-center justify-center gap-2 rounded-md border border-[var(--border-4)] px-3 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--panel-2)] disabled:opacity-50"
+            >
+              <RefreshCw
+                size={14}
+                className={refreshing ? "animate-spin" : ""}
+              />
+              Refresh
+            </button>
+
+            <button
+              onClick={() => {
+                setError("");
+                setMessage("");
+                setShowCreate(true);
+              }}
+              className="flex items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-contrast)] transition hover:bg-[var(--accent-hover)]"
+            >
+              <Plus size={15} />
+              Create database
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -221,7 +216,7 @@ export default function DatabasesPage() {
         )}
 
         {message && (
-          <div className="mb-5 flex items-center gap-3 rounded-lg border border-[#3ecf8e]/20 bg-[#3ecf8e]/10 p-4 text-sm text-[#3ecf8e]">
+          <div className="mb-5 flex items-center gap-3 rounded-lg border border-[var(--accent)]/20 bg-[var(--accent)]/10 p-4 text-sm text-[var(--accent)]">
             <CheckCircle2 size={18} />
             <span>{message}</span>
             <button
@@ -235,38 +230,38 @@ export default function DatabasesPage() {
         )}
 
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-[#2b3039] bg-[#191c23] p-5">
+          <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-5">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs text-[#858d9a]">Total databases</span>
-              <Database size={18} className="text-[#3ecf8e]" />
+              <span className="text-xs text-[var(--muted)]">Total databases</span>
+              <Database size={18} className="text-[var(--accent)]" />
             </div>
             <div className="text-2xl font-semibold tabular-nums">
               {loading ? "..." : databases.length}
             </div>
-            <p className="mt-1 text-xs text-[#68717e]">
+            <p className="mt-1 text-xs text-[var(--muted-3)]">
               Databases on this PostgreSQL server
             </p>
           </div>
 
-          <div className="rounded-lg border border-[#2b3039] bg-[#191c23] p-5">
+          <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-5">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs text-[#858d9a]">Total storage</span>
-              <HardDrive size={18} className="text-[#3ecf8e]" />
+              <span className="text-xs text-[var(--muted)]">Total storage</span>
+              <HardDrive size={18} className="text-[var(--accent)]" />
             </div>
             <div className="text-2xl font-semibold tabular-nums">
               {loading ? "..." : formatBytes(totalSize)}
             </div>
-            <p className="mt-1 text-xs text-[#68717e]">
+            <p className="mt-1 text-xs text-[var(--muted-3)]">
               Combined database size
             </p>
           </div>
         </div>
 
-        <section className="overflow-hidden rounded-lg border border-[#2b3039] bg-[#191c23]">
-          <div className="flex flex-col justify-between gap-4 border-b border-[#2b3039] p-5 sm:flex-row sm:items-center">
+        <section className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--panel)]">
+          <div className="flex flex-col justify-between gap-4 border-b border-[var(--border)] p-5 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-sm font-semibold">All databases</h2>
-              <p className="mt-1 text-xs text-[#858d9a]">
+              <p className="mt-1 text-xs text-[var(--muted)]">
                 Popis baza na povezanom PostgreSQL serveru.
               </p>
             </div>
@@ -274,20 +269,20 @@ export default function DatabasesPage() {
             <div className="relative w-full sm:max-w-xs">
               <Search
                 size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#68717e]"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-3)]"
               />
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search databases..."
-                className="w-full rounded-md border border-[#303641] bg-[#111318] py-2.5 pl-9 pr-3 text-xs text-white outline-none placeholder:text-[#68717e] focus:border-[#3ecf8e]/60"
+                className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] py-2.5 pl-9 pr-3 text-xs text-[var(--fg-strong)] outline-none placeholder:text-[var(--muted-3)] focus:border-[var(--accent)]/60"
               />
             </div>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[600px] text-left text-xs">
-              <thead className="bg-[#171a20] text-[#858d9a]">
+              <thead className="bg-[var(--row)] text-[var(--muted)]">
                 <tr>
                   <th className="px-5 py-4 font-medium">Database name</th>
                   <th className="px-5 py-4 font-medium">Size</th>
@@ -296,12 +291,12 @@ export default function DatabasesPage() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-[#292d35]">
+              <tbody className="divide-y divide-[var(--border-3)]">
                 {loading && (
                   <tr>
                     <td
                       colSpan={4}
-                      className="px-5 py-12 text-center text-[#858d9a]"
+                      className="px-5 py-12 text-center text-[var(--muted)]"
                     >
                       Loading databases...
                     </td>
@@ -312,25 +307,25 @@ export default function DatabasesPage() {
                   filteredDatabases.map((database) => (
                     <tr
                       key={database.name}
-                      className="transition hover:bg-[#20232b]"
+                      className="transition hover:bg-[var(--panel-2)]"
                     >
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#3ecf8e]/10">
-                            <Database size={17} className="text-[#3ecf8e]" />
+                          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--accent)]/10">
+                            <Database size={17} className="text-[var(--accent)]" />
                           </div>
                           <div>
-                            <div className="font-medium text-white">
+                            <div className="font-medium text-[var(--fg-strong)]">
                               {database.name}
                             </div>
-                            <div className="mt-1 text-[10px] text-[#68717e]">
+                            <div className="mt-1 text-[10px] text-[var(--muted-3)]">
                               PostgreSQL database
                             </div>
                           </div>
                         </div>
                       </td>
 
-                      <td className="px-5 py-4 text-[#c5cad2]">
+                      <td className="px-5 py-4 text-[var(--text-2)]">
                         {database.size || formatBytes(Number(database.size_bytes))}
                       </td>
 
@@ -338,15 +333,15 @@ export default function DatabasesPage() {
                         <span
                           className={`inline-flex items-center gap-2 ${
                             database.allow_connections
-                              ? "text-[#3ecf8e]"
-                              : "text-[#858d9a]"
+                              ? "text-[var(--accent)]"
+                              : "text-[var(--muted)]"
                           }`}
                         >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
                               database.allow_connections
-                                ? "bg-[#3ecf8e]"
-                                : "bg-[#68717e]"
+                                ? "bg-[var(--accent)]"
+                                : "bg-[var(--muted-3)]"
                             }`}
                           />
                           {database.allow_connections ? "Allowed" : "Disabled"}
@@ -384,7 +379,7 @@ export default function DatabasesPage() {
                   <tr>
                     <td
                       colSpan={4}
-                      className="px-5 py-12 text-center text-[#858d9a]"
+                      className="px-5 py-12 text-center text-[var(--muted)]"
                     >
                       {search
                         ? "Nema baza koje odgovaraju pretraživanju."
@@ -396,26 +391,26 @@ export default function DatabasesPage() {
             </table>
           </div>
 
-          <div className="border-t border-[#2b3039] px-5 py-3 text-[11px] text-[#68717e]">
+          <div className="border-t border-[var(--border)] px-5 py-3 text-[11px] text-[var(--muted-3)]">
             Prikazano {filteredDatabases.length} od {databases.length} baza
           </div>
         </section>
-      </main>
+      </div>
 
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-xl border border-[#303641] bg-[#191c23] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#2b3039] p-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay)] p-4">
+          <div className="w-full max-w-md rounded-xl border border-[var(--border-2)] bg-[var(--panel)] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--border)] p-5">
               <div>
                 <h2 className="text-base font-semibold">Create database</h2>
-                <p className="mt-1 text-xs text-[#858d9a]">
+                <p className="mt-1 text-xs text-[var(--muted)]">
                   Kreiraj novu PostgreSQL bazu.
                 </p>
               </div>
               <button
                 onClick={() => setShowCreate(false)}
                 disabled={creating}
-                className="text-[#858d9a] transition hover:text-white"
+                className="text-[var(--muted)] transition hover:text-[var(--fg-strong)]"
                 aria-label="Zatvori prozor"
               >
                 <X size={19} />
@@ -425,7 +420,7 @@ export default function DatabasesPage() {
             <form onSubmit={createDatabase} className="p-5">
               <label
                 htmlFor="database-name"
-                className="mb-2 block text-xs font-medium text-[#c5cad2]"
+                className="mb-2 block text-xs font-medium text-[var(--text-2)]"
               >
                 Database name
               </label>
@@ -437,9 +432,9 @@ export default function DatabasesPage() {
                 placeholder="my_new_database"
                 maxLength={63}
                 required
-                className="w-full rounded-md border border-[#303641] bg-[#111318] px-3 py-3 text-sm text-white outline-none placeholder:text-[#68717e] focus:border-[#3ecf8e]/60"
+                className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] px-3 py-3 text-sm text-[var(--fg-strong)] outline-none placeholder:text-[var(--muted-3)] focus:border-[var(--accent)]/60"
               />
-              <p className="mt-2 text-[11px] text-[#68717e]">
+              <p className="mt-2 text-[11px] text-[var(--muted-3)]">
                 Koristi slova, brojeve, _ ili -. Naziv mora početi slovom ili
                 donjom crtom.
               </p>
@@ -449,14 +444,14 @@ export default function DatabasesPage() {
                   type="button"
                   onClick={() => setShowCreate(false)}
                   disabled={creating}
-                  className="rounded-md border border-[#303641] px-4 py-2.5 text-xs text-[#c5cad2] transition hover:bg-[#252932]"
+                  className="rounded-md border border-[var(--border-2)] px-4 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--hover)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating || !newName.trim()}
-                  className="flex items-center gap-2 rounded-md bg-[#3ecf8e] px-4 py-2.5 text-xs font-semibold text-[#10251c] transition hover:bg-[#35b87d] disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-contrast)] transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
                 >
                   <Plus size={14} />
                   {creating ? "Creating..." : "Create database"}
@@ -466,6 +461,6 @@ export default function DatabasesPage() {
           </div>
         </div>
       )}
-    </div>
+    </AppShell>
   );
 }
