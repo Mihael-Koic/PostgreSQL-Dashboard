@@ -145,6 +145,69 @@ npm run build
 npm start
 ```
 
+## Run and host with Docker
+
+Docker Compose builds the production dashboard image and keeps backup files in a named volume. PostgreSQL is not bundled into the dashboard container: connect it to an existing database that is reachable from Docker.
+
+### 1. Prepare Docker settings
+
+Install Docker Engine or Docker Desktop with the Compose plugin, then copy the Docker environment template:
+
+```bash
+cp docker.env.example .env
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item docker.env.example .env
+```
+
+Edit `.env`. Set a unique `AUTH_SECRET` and your PostgreSQL connection details. Generate the secret with Node.js:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+The database host depends on where PostgreSQL runs:
+
+- **Installed on the Docker host:** use `PGHOST=host.docker.internal`. The Compose file provides this host name on Linux as well as Docker Desktop.
+- **Another container:** use its Docker network service name, and attach the dashboard to the same Docker network. `localhost` inside the dashboard container refers to that container, not another container.
+- **Remote server:** use its DNS name or address and make sure network rules permit a secure connection from the Docker host. Set `PGSSLMODE=require` when the server requires TLS.
+
+The sample uses `PGHOST=host.docker.internal`, `PGDATABASE=postgres`, and `PGUSER=postgres`; adjust them to match your server. These values only prefill the dashboard login form. Enter the matching database password on the login screen.
+
+### 2. Build and start the dashboard
+
+From the repository root, run:
+
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose logs -f dashboard
+```
+
+Open [http://localhost:3000](http://localhost:3000) and sign in. The dashboard is bound to `127.0.0.1` on the host, so it is not directly exposed to the public network. If port `3000` is already in use, change `DASHBOARD_PORT` in `.env` and use that port in the URL.
+
+### 3. Host it on a server
+
+Clone the repository on a Linux server, configure its `.env` with a strong `AUTH_SECRET` and reachable PostgreSQL settings, then run the same `docker compose up -d --build` command. Put a reverse proxy with HTTPS or a protected Cloudflare Tunnel in front of the dashboard. Keep PostgreSQL private; do not publish port `5432` to the internet.
+
+If your reverse proxy runs in another Docker container, connect both containers to a shared Docker network and proxy to `http://dashboard:3000`. Protect the dashboard with an access-control layer such as a VPN or Cloudflare Access in addition to the dashboard login.
+
+### 4. Update and keep data
+
+To update the dashboard after pulling new source:
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+Dashboard backup files are stored in the `manager_backups` Docker volume and remain when containers are recreated. `docker compose down` stops the app without removing the volume. Do not use `docker compose down -v` unless you deliberately want to delete that backup volume. The PostgreSQL database itself is managed separately and is not stored in the dashboard container.
+
+The Docker image includes PostgreSQL 18 client tools (`pg_dump` and `psql`) for the backup and restore features. When connecting to a different PostgreSQL major version, check the Backups page for client compatibility.
+
 ## PostgreSQL client tools
 
 The Backups page checks whether `pg_dump` and `psql` are available.

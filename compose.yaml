@@ -1,0 +1,25 @@
+services:
+  dashboard:
+    build:
+      context: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-3000}:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PGHOST: ${PGHOST:-host.docker.internal}
+      PGPORT: ${PGPORT:-5432}
+      PGDATABASE: ${PGDATABASE:-postgres}
+      PGUSER: ${PGUSER:-postgres}
+      PGSSLMODE: ${PGSSLMODE:-prefer}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+      BACKUP_DIR: /app/backups
+      AUTH_DATABASE_URL: ${AUTH_DATABASE_URL:-}
+      AUTH_ALLOW_SIGNUPS: ${AUTH_ALLOW_SIGNUPS:-false}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+    volumes:
+      - manager_backups:/app/backups
+
+volumes:
+  manager_backups:

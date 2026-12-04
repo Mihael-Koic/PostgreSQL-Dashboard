@@ -1,0 +1,11 @@
+.git
+.next
+node_modules
+coverage
+backups
+web
+.env
+.env.*
+docker.env.example
+*.log
+*.tsbuildinfo
