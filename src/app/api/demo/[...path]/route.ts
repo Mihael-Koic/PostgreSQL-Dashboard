@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import {
   getDemoState,
   type DemoColumn,
+  type DemoIdentityUser,
   type DemoPolicy,
   type DemoTable,
 } from "@/lib/demo-store";
@@ -31,6 +32,131 @@ function findTable(
   const schema = params.get("schema") || "public";
   const name = params.get("table") || "";
   return state.tables.find((table) => table.schema === schema && table.name === name);
+}
+
+async function handleDemoIdentityUsers(
+  request: NextRequest,
+  state: ReturnType<typeof getDemoState>,
+) {
+  const headers = { "Cache-Control": "no-store" };
+
+  if (request.method === "GET") {
+    const search = request.nextUrl.searchParams.get("search")?.trim().toLowerCase() ?? "";
+    const status = request.nextUrl.searchParams.get("status") ?? "all";
+    const requestedPage = Number(request.nextUrl.searchParams.get("page") ?? "1");
+    if (!["all", "active", "disabled"].includes(status)) {
+      return NextResponse.json({ success: false, error: "Unsupported user status filter." }, { status: 400, headers });
+    }
+    if (!Number.isSafeInteger(requestedPage) || requestedPage < 1) {
+      return NextResponse.json({ success: false, error: "Page must be a positive integer." }, { status: 400, headers });
+    }
+    const pageSize = 20;
+    const matchingUsers = state.identityUsers.filter((user) => {
+      const matchesSearch = `${user.email} ${user.displayName}`.toLowerCase().includes(search);
+      const matchesStatus =
+        status === "all" ||
+        (status === "active" && !user.disabledAt) ||
+        (status === "disabled" && Boolean(user.disabledAt));
+      return matchesSearch && matchesStatus;
+    });
+    const page = Math.min(requestedPage, 1_000_000);
+    const users = matchingUsers.slice((page - 1) * pageSize, page * pageSize);
+
+    return NextResponse.json(
+      {
+        success: true,
+        stats: {
+          total: state.identityUsers.length,
+          active: state.identityUsers.filter((user) => !user.disabledAt).length,
+          disabled: state.identityUsers.filter((user) => Boolean(user.disabledAt)).length,
+        },
+        users,
+        total: matchingUsers.length,
+        page,
+        pageSize,
+        search,
+        status,
+      },
+      { headers },
+    );
+  }
+
+  const body = await requestBody(request);
+  if (!body) return NextResponse.json({ success: false, error: "Invalid request body." }, { status: 400, headers });
+
+  if (request.method === "POST") {
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const displayName = typeof body.displayName === "string" ? body.displayName.trim() : "";
+    const password = body.password;
+
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ success: false, error: "Enter a valid email address." }, { status: 400, headers });
+    }
+    if (!displayName || displayName.length > 100) {
+      return NextResponse.json({ success: false, error: "Display name must be between 1 and 100 characters." }, { status: 400, headers });
+    }
+    if (typeof password !== "string" || Buffer.byteLength(password, "utf8") < 12 || Buffer.byteLength(password, "utf8") > 1024) {
+      return NextResponse.json({ success: false, error: "Password must be at least 12 characters and no more than 1024 bytes." }, { status: 400, headers });
+    }
+    if (state.identityUsers.some((user) => user.email === email)) {
+      return NextResponse.json({ success: false, error: "A user with that email address already exists." }, { status: 409, headers });
+    }
+
+    const nextId = state.identityUsers.reduce((maximum, user) => Math.max(maximum, Number(user.id) || 0), 1000) + 1;
+    const user: DemoIdentityUser = {
+      id: String(nextId),
+      email,
+      displayName,
+      disabledAt: null,
+      createdAt: new Date().toISOString(),
+      lastSignInAt: null,
+      activeSessions: 0,
+      roles: ["user"],
+    };
+    state.identityUsers.unshift(user);
+
+    return NextResponse.json({ success: true, user }, { status: 201, headers });
+  }
+
+  const id = typeof body.id === "string" ? body.id : "";
+  const user = state.identityUsers.find((item) => item.id === id);
+  if (!user) {
+    return NextResponse.json({ success: false, error: "User not found." }, { status: 404, headers });
+  }
+
+  if (request.method === "PATCH") {
+    if (body.action === "set-status" && typeof body.disabled === "boolean") {
+      user.disabledAt = body.disabled ? new Date().toISOString() : null;
+      if (body.disabled) user.activeSessions = 0;
+    } else if (body.action === "reset-password") {
+      if (typeof body.password !== "string" || Buffer.byteLength(body.password, "utf8") < 12 || Buffer.byteLength(body.password, "utf8") > 1024) {
+        return NextResponse.json({ success: false, error: "Password must be at least 12 characters and no more than 1024 bytes." }, { status: 400, headers });
+      }
+      user.activeSessions = 0;
+    } else if (body.action === "revoke-sessions") {
+      user.activeSessions = 0;
+    } else if (body.action === "update-profile" && typeof body.displayName === "string") {
+      const displayName = body.displayName.trim();
+      if (!displayName || displayName.length > 100) {
+        return NextResponse.json({ success: false, error: "Display name must be between 1 and 100 characters." }, { status: 400, headers });
+      }
+      user.displayName = displayName;
+    } else {
+      return NextResponse.json({ success: false, error: "Unsupported user action." }, { status: 400, headers });
+    }
+
+    return NextResponse.json({ success: true, affected: 1 }, { headers });
+  }
+
+  if (request.method === "DELETE") {
+    if (body.confirmed !== true) {
+      return NextResponse.json({ success: false, error: "Confirm user deletion first." }, { status: 400, headers });
+    }
+    state.identityUsers = state.identityUsers.filter((item) => item.id !== id);
+    return NextResponse.json({ success: true }, { headers });
+  }
+
+  return NextResponse.json({ success: false, error: "Unsupported method." }, { status: 405, headers });
 }
 
 function maximumId(table: DemoTable) {
@@ -828,6 +954,22 @@ async function handleDemoRequest(request: NextRequest, path: string) {
   if (path === "security" && method === "GET") return handleSecurity(state);
   if (path === "settings" && method === "GET") return handleSettings();
   if (path === "settings/env" && method === "GET") return handleEnv();
+  if (path === "identity/status" && method === "GET") {
+    return NextResponse.json({
+      success: true,
+      databaseConfigured: false,
+      secretConfigured: false,
+      signupsEnabled: false,
+      databaseConnected: false,
+      schemaReady: false,
+      resetEmailEnabled: false,
+      oidcEnabled: false,
+      demo: true,
+    });
+  }
+  if (path === "identity/admin/users") {
+    return handleDemoIdentityUsers(request, state);
+  }
   if (path === "connection/test" && method === "POST") {
     return NextResponse.json({
       success: true,

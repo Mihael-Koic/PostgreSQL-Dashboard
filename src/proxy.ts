@@ -39,6 +39,7 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isApi = pathname.startsWith("/api/");
   const isAuthApi = pathname.startsWith("/api/auth/");
+  const isIdentityApi = pathname.startsWith("/api/identity/");
   const isLoginPage = pathname === "/login";
 
   if (isApi && request.method === "OPTIONS") {
@@ -62,7 +63,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  if (!session && !isAuthApi && !isLoginPage) {
+  if (!session && !isAuthApi && !isIdentityApi && !isLoginPage) {
     if (isApi) {
       return withCors(
         NextResponse.json(

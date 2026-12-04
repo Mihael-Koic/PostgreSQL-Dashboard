@@ -290,6 +290,213 @@ const hr: Record<string, string> = {
   "or press": "ili pritisnite",
   "to run": "za pokretanje",
 
+  // Authentication dashboard
+  "Manage users, access settings, and connect your applications to the SQL-backed Auth API.":
+    "Upravljajte korisnicima i postavkama pristupa te povežite aplikacije sa SQL Auth API-jem.",
+  "Demo mode uses sample users stored only in this demo session. Changes here never affect a real database.":
+    "Demo način koristi ogledne korisnike pohranjene samo u ovoj demo sesiji. Ove promjene ne utječu na stvarnu bazu.",
+  "Auth user management is unavailable until the service is configured.":
+    "Upravljanje Auth korisnicima nije dostupno dok ne postavite uslugu.",
+  "Open configuration": "Otvori konfiguraciju",
+  "Total users": "Ukupno korisnika",
+  "Active users": "Aktivni korisnici",
+  "Disabled users": "Onemogućeni korisnici",
+  "Registered in this Auth service": "Registrirani u ovoj Auth usluzi",
+  "Accounts that can sign in": "Računi koji se mogu prijaviti",
+  "Sign-in blocked by an administrator": "Administrator je blokirao prijavu",
+  "Search and manage accounts stored in your PostgreSQL Auth schema.":
+    "Pretražujte račune pohranjene u PostgreSQL Auth shemi i upravljajte njima.",
+  "Add user": "Dodaj korisnika",
+  "Search by email or name": "Pretraži po e-pošti ili imenu",
+  Users: "Korisnici",
+  "Demo sandbox": "Demo okruženje",
+  "Sample data": "Ogledni podaci",
+  "User is disabled": "Onemogućen",
+  "User is active": "Aktivan",
+  Created: "Stvoreno",
+  Sessions: "Sesije",
+  "Active sessions": "Aktivne sesije",
+  None: "Nijedna",
+  Checking: "Provjera",
+  Missing: "Nedostaje",
+  "SQL schema": "SQL shema",
+  "Apply SQL": "Primijeni SQL",
+  "At least 12 characters": "Najmanje 12 znakova",
+  "Integration example": "Primjer integracije",
+  "Runtime grants SQL": "SQL prava za runtime",
+  Dismiss: "Zatvori obavijest",
+  "Close dialog": "Zatvori dijalog",
+  all: "sve",
+  active: "aktivni",
+  disabled: "onemogućeni",
+  "Could not load users": "Nije moguće učitati korisnike",
+  "Try another search term or clear the search.":
+    "Pokušajte s drugim pojmom ili izbrišite pretragu.",
+  "No matching users": "Nema podudarnih korisnika",
+  "No users yet": "Još nema korisnika",
+  "Create a user to begin managing your Auth accounts.":
+    "Stvorite korisnika kako biste počeli upravljati Auth računima.",
+  "Loading Auth users…": "Učitavanje Auth korisnika…",
+  "Last sign in": "Zadnja prijava",
+  Manage: "Upravljaj",
+  "Showing {start}–{end} of {total} matching users":
+    "Prikazano {start}–{end} od {total} podudarnih korisnika",
+  "Page {page} of {pages}": "Stranica {page} od {pages}",
+  Previous: "Prethodna",
+  Next: "Sljedeća",
+  Configuration: "Konfiguracija",
+  "Auth service configuration": "Konfiguracija Auth usluge",
+  "The Auth API uses a separate restricted database connection from the dashboard's PostgreSQL administrator login.":
+    "Auth API koristi zasebnu, ograničenu vezu s bazom, odvojenu od administratorske PostgreSQL prijave u nadzornu ploču.",
+  Ready: "Spremno",
+  "Setup required": "Potrebno je postavljanje",
+  "AUTH_SECRET (32+ characters)": "AUTH_SECRET (najmanje 32 znaka)",
+  "Database connection": "Veza s bazom",
+  "Registration enabled": "Registracija je uključena",
+  "Registration disabled": "Registracija je isključena",
+  "Database: {database}": "Baza podataka: {database}",
+  Configure: "Postavite",
+  "and a unique": "i jedinstveni",
+  "in the server's": "u datoteci poslužitelja",
+  "then restart the app. Enable public registration only when ready with":
+    "zatim ponovno pokrenite aplikaciju. Javnu registraciju uključite tek kada budete spremni, postavljanjem",
+  "Secrets are never shown in this browser.":
+    "Tajne vrijednosti nikad se ne prikazuju u ovom pregledniku.",
+  "Setup steps": "Koraci postavljanja",
+  "Install the Auth schema, then configure the runtime connection on your server.":
+    "Instalirajte Auth shemu, a zatim konfigurirajte vezu na poslužitelju.",
+  "Apply the Auth SQL schema to the selected PostgreSQL database.":
+    "Primijenite Auth SQL shemu na odabranu PostgreSQL bazu.",
+  "Create a least-privileged login role and apply the grants snippet.":
+    "Stvorite prijavnu ulogu s najmanjim potrebnim ovlastima i primijenite SQL dodjelu prava.",
+  "Set AUTH_DATABASE_URL and a random AUTH_SECRET, then restart.":
+    "Postavite AUTH_DATABASE_URL i nasumičnu vrijednost AUTH_SECRET, a zatim ponovno pokrenite aplikaciju.",
+  "Restrict CORS_ORIGIN and only enable public signups when ready.":
+    "Ograničite CORS_ORIGIN i uključite javnu registraciju tek kada budete spremni.",
+  "Auth SQL schema": "Auth SQL shema",
+  'Idempotent setup SQL for the connected "{database}" database.':
+    'Idempotentni SQL za postavljanje u povezanoj bazi "{database}".',
+  "Copy SQL": "Kopiraj SQL",
+  "Creates users, roles, sessions and rate-limit tables in":
+    "Stvara tablice korisnika, uloga, sesija i ograničenja broja zahtjeva u",
+  "Applying SQL…": "Primjena SQL-a…",
+  "Runtime database grants": "Prava pristupa za runtime",
+  "Run this after creating a restricted login role for AUTH_DATABASE_URL.":
+    "Pokrenite ovo nakon stvaranja ograničene prijavne uloge za AUTH_DATABASE_URL.",
+  "Copy grants": "Kopiraj prava",
+  Replace: "Zamijenite",
+  "with your actual role. Do not connect this service using a PostgreSQL superuser.":
+    "svojom stvarnom ulogom. Nemojte povezivati ovu uslugu kao PostgreSQL superuser.",
+  "Connect an application": "Povežite aplikaciju",
+  "Use the REST endpoints from a web, mobile, or server application.":
+    "REST endpointima pristupajte iz web, mobilne ili poslužiteljske aplikacije.",
+  "Copy example": "Kopiraj primjer",
+  "For browser apps, store bearer tokens behind your own server in an HTTP-only, Secure cookie—not in":
+    "Za web-aplikacije pohranjujte bearer tokene na vlastitom poslužitelju u HTTP-only, Secure kolačić, a ne u",
+  "Available endpoints": "Dostupni endpointi",
+  "This API is separate from the dashboard administrator session.":
+    "Ovaj API odvojen je od administratorske sesije nadzorne ploče.",
+  "Create an account. Disabled until AUTH_ALLOW_SIGNUPS=true.":
+    "Stvara račun. Dostupno tek kada postavite AUTH_ALLOW_SIGNUPS=true.",
+  "Verify an email and password; return a 12-hour bearer token.":
+    "Provjerava e-poštu i lozinku te vraća bearer token valjan 12 sati.",
+  "Validate a token and return the user profile and roles.":
+    "Provjerava token i vraća korisnički profil i uloge.",
+  "Revoke the current bearer token.": "Opoziva trenutačni bearer token.",
+  "API documentation": "API dokumentacija",
+  "Provider capabilities": "Mogućnosti pružatelja prijave",
+  "Only supported features are presented as active.":
+    "Kao dostupne prikazane su samo podržane mogućnosti.",
+  "Email and password": "E-pošta i lozinka",
+  "Available with this SQL-backed Auth API.":
+    "Dostupno putem ovog Auth API-ja koji koristi SQL.",
+  "Password reset email": "E-pošta za poništavanje lozinke",
+  "Not implemented; SMTP delivery needs separate setup.":
+    "Još nije implementirano; slanje e-pošte putem SMTP-a zahtijeva zasebno postavljanje.",
+  "OIDC providers": "OIDC pružatelji prijave",
+  "Not implemented; external identity providers are not connected.":
+    "Još nije implementirano; vanjski pružatelji identiteta nisu povezani.",
+  Available: "Dostupno",
+  "Not configured": "Nije konfigurirano",
+  "Use HTTPS, a strong AUTH_SECRET, a restricted database role, and a specific CORS_ORIGIN before exposing this API to other networks.":
+    "Prije izlaganja ovog API-ja drugim mrežama koristite HTTPS, snažan AUTH_SECRET, ograničenu ulogu baze i točno određen CORS_ORIGIN.",
+  "Add Auth user": "Dodaj Auth korisnika",
+  "Create an account directly. The user will not receive an email.":
+    "Izravno stvara račun. Korisnik neće primiti e-poštu.",
+  "Create user": "Stvori korisnika",
+  "Creating…": "Stvaranje…",
+  Email: "E-pošta",
+  "Display name": "Ime za prikaz",
+  "Initial password": "Početna lozinka",
+  "At least 12 characters. Share it through a secure channel.":
+    "Najmanje 12 znakova. Podijelite je sigurnim kanalom.",
+  "Manage user": "Upravljanje korisnikom",
+  "User ID": "ID korisnika",
+  Never: "Nikad",
+  Roles: "Uloge",
+  Profile: "Profil",
+  "Set a new password": "Postavite novu lozinku",
+  "New password": "Nova lozinka",
+  "Reset password": "Poništi lozinku",
+  "Changing the password revokes all current sessions.":
+    "Promjena lozinke opoziva sve trenutačne sesije.",
+  "Enable user": "Omogući korisnika",
+  "Disable user": "Onemogući korisnika",
+  "Revoke sessions": "Opozovi sesije",
+  "Delete user": "Izbriši korisnika",
+  "Clipboard access was denied by the browser.":
+    "Preglednik je odbio pristup međuspremniku.",
+  "Applying Auth SQL is disabled in the demo sandbox.":
+    "Primjena Auth SQL-a onemogućena je u demo okruženju.",
+  'Apply the Auth schema SQL to "{database}"? This creates tables in the connected database.':
+    'Primijeniti Auth SQL shemu na bazu "{database}"? Time će se stvoriti tablice u povezanoj bazi.',
+  'Auth schema SQL applied to "{database}".':
+    'Auth SQL shema primijenjena je na bazu "{database}".',
+  "{label} copied.": "{label} kopirano.",
+  "Could not check Auth API readiness.":
+    "Nije moguće provjeriti spremnost Auth API-ja.",
+  "Could not load Auth users.": "Nije moguće učitati Auth korisnike.",
+  "Could not apply the Auth schema.": "Nije moguće primijeniti Auth shemu.",
+  "Could not create the user.": "Nije moguće stvoriti korisnika.",
+  "Could not update the user.": "Nije moguće ažurirati korisnika.",
+  "User created.": "Korisnik je stvoren.",
+  "User profile updated.": "Korisnički profil je ažuriran.",
+  "Password changed and existing sessions revoked.":
+    "Lozinka je promijenjena, a postojeće sesije opozvane.",
+  "User disabled and sessions revoked.":
+    "Korisnik je onemogućen, a njegove sesije opozvane.",
+  "User enabled.": "Korisnik je omogućen.",
+  "All active sessions revoked.": "Sve aktivne sesije su opozvane.",
+  "Permanently delete {email}? Their Auth sessions will also be deleted.":
+    "Trajno izbrisati korisnika {email}? Izbrisat će se i njegove Auth sesije.",
+  "User deleted.": "Korisnik je izbrisan.",
+  "Dashboard session required.": "Potrebna je sesija nadzorne ploče.",
+  "Enter a valid email address.": "Unesite valjanu adresu e-pošte.",
+  "Display name must be between 1 and 100 characters.":
+    "Ime za prikaz mora imati od 1 do 100 znakova.",
+  "Password must be at least 12 characters and no more than 1024 bytes.":
+    "Lozinka mora imati najmanje 12 znakova i najviše 1024 bajta.",
+  "A user with that email address already exists.":
+    "Korisnik s tom adresom e-pošte već postoji.",
+  "A valid user id is required.": "Potreban je valjan ID korisnika.",
+  "A disabled status is required.": "Potrebno je odrediti status onemogućavanja.",
+  "Unsupported user action.": "Radnja za korisnika nije podržana.",
+  "User not found.": "Korisnik nije pronađen.",
+  "Confirm user deletion first.": "Najprije potvrdite brisanje korisnika.",
+  "Unsupported user status filter.": "Odabrani filtar korisnika nije podržan.",
+  "Page must be a positive integer.": "Broj stranice mora biti pozitivan cijeli broj.",
+  "Failed to fetch": "Nije moguće povezati se s poslužiteljem.",
+  "Set AUTH_DATABASE_URL to a restricted PostgreSQL connection for the Auth API.":
+    "Postavite AUTH_DATABASE_URL na ograničenu PostgreSQL vezu za Auth API.",
+  "Set AUTH_SECRET to a random value of at least 32 characters before enabling the Auth API.":
+    "Prije uključivanja Auth API-ja postavite AUTH_SECRET na nasumičnu vrijednost od najmanje 32 znaka.",
+  "Could not connect to AUTH_DATABASE_URL. Check the URL and database permissions.":
+    "Nije moguće povezati se putem AUTH_DATABASE_URL. Provjerite URL i dopuštenja baze.",
+  "Auth SQL schema is missing. Apply the setup SQL from the Authentication page.":
+    "Nedostaje Auth SQL shema. Primijenite SQL za postavljanje na stranici Autentikacija.",
+  "The Auth API is temporarily unavailable. Check its database configuration.":
+    "Auth API trenutačno nije dostupan. Provjerite konfiguraciju baze.",
+
   // API docs
   "Every dashboard feature is backed by a Next.js route handler that talks directly to PostgreSQL.":
     "Svaka funkcija nadzorne ploče podržana je Next.js rutom koja izravno komunicira s PostgreSQL-om.",

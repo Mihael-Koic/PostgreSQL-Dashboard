@@ -13,6 +13,7 @@ import {
   FlaskConical,
   GitBranch,
   HardDrive,
+  KeyRound,
   Languages,
   LayoutDashboard,
   LogOut,
@@ -51,6 +52,7 @@ const navigation: { title: string; items: NavigationItem[] }[] = [
     title: "DEVELOPMENT",
     items: [
       { name: "API", icon: Network, href: "/api-docs" },
+      { name: "Authentication", icon: KeyRound, href: "/authentication" },
       { name: "Users & Roles", icon: Users, href: "/users" },
       { name: "Security", icon: ShieldCheck, href: "/security" },
     ],
@@ -316,7 +318,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             {session?.session?.mode === "demo" && (
               <span className="flex shrink-0 items-center gap-1 rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[10px] font-medium text-amber-500">
                 <FlaskConical size={12} />
-                Demo sandbox
+                {t("Demo sandbox")}
               </span>
             )}
           </div>
@@ -325,7 +327,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <span className="hidden items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-xs text-[var(--muted)] lg:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               {session?.session?.mode === "demo"
-                ? "Sample data"
+                ? t("Sample data")
                 : hasIssues
                   ? t("Database issues")
                   : t("Connected")}

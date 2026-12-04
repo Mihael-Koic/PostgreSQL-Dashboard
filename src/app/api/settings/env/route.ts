@@ -12,7 +12,7 @@ type EnvLine = {
   masked?: boolean;
 };
 
-const SENSITIVE = /(PASSWORD|SECRET|TOKEN|API_KEY|PRIVATE|CREDENTIAL)/i;
+const SENSITIVE = /(PASSWORD|SECRET|TOKEN|API_KEY|PRIVATE|CREDENTIAL|DATABASE_URL)/i;
 const ENTRY = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/;
 
 function parseEnv(content: string, reveal: boolean): EnvLine[] {

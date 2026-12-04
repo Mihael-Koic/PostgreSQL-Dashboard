@@ -151,6 +151,6 @@ pre { color: var(--fg); background: var(--code-bg); }
 .code-block { overflow-x: auto; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--code-bg); padding: 1rem; font-size: 0.75rem; line-height: 1.55; white-space: pre; }
 .sql-editor { min-height: 22rem; width: 100%; resize: vertical; border-radius: 0.75rem; border: 1px solid var(--border); background: var(--code-bg); padding: 1rem 1rem 1rem 3.25rem; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.8125rem; line-height: 1.65; tab-size: 2; }
 .editor-wrap { position: relative; }
-.editor-gutter { pointer-events: none; position: absolute; top: 1rem; left: 0; width: 2.75rem; padding-right: 0.5rem; text-align: right; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.75rem; line-height: 1.65; color: var(--muted); user-select: none; }
+.editor-gutter { pointer-events: none; position: absolute; top: 1rem; left: 0; width: 2.75rem; padding-right: 0.5rem; text-align: right; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.8125rem; line-height: 1.65; color: var(--muted); user-select: none; }
 .log-line { display: grid; grid-template-columns: 5rem 4rem 7rem minmax(12rem, 1fr); gap: 0.75rem; border-bottom: 1px solid var(--border); padding: 0.65rem 1rem; font-size: 0.75rem; }
 @media (max-width: 768px) { .log-line { grid-template-columns: 4rem minmax(10rem, 1fr); } }

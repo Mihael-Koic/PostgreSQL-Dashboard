@@ -52,6 +52,17 @@ export type DemoRole = {
   member_of: string[];
 };
 
+export type DemoIdentityUser = {
+  id: string;
+  email: string;
+  displayName: string;
+  disabledAt: string | null;
+  createdAt: string;
+  lastSignInAt: string | null;
+  activeSessions: number;
+  roles: string[];
+};
+
 export type DemoState = {
   databases: {
     name: string;
@@ -74,6 +85,7 @@ export type DemoState = {
     message: string;
     createdAt: string;
   }[];
+  identityUsers: DemoIdentityUser[];
 };
 
 const globalForDemo = globalThis as typeof globalThis & {
@@ -101,6 +113,41 @@ function column(
     identity: "",
     generated: "",
   };
+}
+
+function createInitialIdentityUsers(): DemoIdentityUser[] {
+  return [
+    {
+      id: "1001",
+      email: "alex.morgan@example.test",
+      displayName: "Alex Morgan",
+      disabledAt: null,
+      createdAt: "2025-02-22T10:00:00.000Z",
+      lastSignInAt: "2025-02-22T12:15:00.000Z",
+      activeSessions: 2,
+      roles: ["user"],
+    },
+    {
+      id: "1002",
+      email: "sam.lee@example.test",
+      displayName: "Sam Lee",
+      disabledAt: null,
+      createdAt: "2025-02-21T08:30:00.000Z",
+      lastSignInAt: "2025-02-22T09:45:00.000Z",
+      activeSessions: 1,
+      roles: ["user"],
+    },
+    {
+      id: "1003",
+      email: "jordan.taylor@example.test",
+      displayName: "Jordan Taylor",
+      disabledAt: "2025-02-22T08:00:00.000Z",
+      createdAt: "2025-02-18T14:20:00.000Z",
+      lastSignInAt: "2025-02-20T11:10:00.000Z",
+      activeSessions: 0,
+      roles: ["user"],
+    },
+  ];
 }
 
 function createInitialState(): DemoState {
@@ -212,6 +259,7 @@ function createInitialState(): DemoState {
       { id: "log-2", level: "info", source: "backup", message: "Sample backup is available for download.", createdAt: "2025-02-21T16:30:00.000Z" },
       { id: "log-3", level: "warning", source: "security", message: "Review row-level security policies before enabling them.", createdAt: "2025-02-21T09:15:00.000Z" },
     ],
+    identityUsers: createInitialIdentityUsers(),
   };
 }
 
@@ -224,6 +272,9 @@ export function getDemoState(id: string) {
     }
     state = createInitialState();
     demoStates.set(id, state);
+  }
+  if (!Array.isArray(state.identityUsers)) {
+    state.identityUsers = createInitialIdentityUsers();
   }
   return state;
 }

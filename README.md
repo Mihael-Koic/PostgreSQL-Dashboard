@@ -23,6 +23,7 @@
 - **Row-level security** — enable RLS and Force RLS, and create, edit and delete PostgreSQL policies.
 - **SQL Editor** — run SQL, review query history and export results.
 - **Users & Roles** — manage PostgreSQL roles and their login privileges.
+- **Application Authentication** — provision a separate SQL-backed user schema and expose register, login, profile and logout endpoints for your apps.
 - **Security overview** — inspect SSL/TLS, role information, RLS status, `pg_hba.conf` rules and extensions.
 - **Backups** — create and download `pg_dump` backups, and restore into a new database.
 - **API** — authenticated route handlers with examples in the built-in API documentation at `/api-docs`.
@@ -95,9 +96,29 @@ PSQL_PATH=/path/to/psql
 
 # Restrict browser API access to your frontend's origin when needed
 CORS_ORIGIN=https://your-app.example.com
+
+# Optional application-user Auth API; use a restricted PostgreSQL role
+AUTH_DATABASE_URL=postgresql://pgm_auth_api:your-password@localhost:5432/postgres
+AUTH_ALLOW_SIGNUPS=false
 ```
 
 `AUTH_SECRET` must be set to a unique, random value in production. Do not rely on the development fallback. Never commit `.env.local` or real credentials; `.env.local` is ignored by Git, while `.env.example` is safe to share.
+
+### Application Authentication API
+
+The Authentication page generates an idempotent SQL schema in `pgm_auth` and exposes an API for **application users**. It is separate from `/api/auth/login`, which authenticates the PostgreSQL administrator used by the dashboard.
+
+1. Sign in to the dashboard and apply the reviewed Auth SQL to the target database.
+2. Create a restricted PostgreSQL login role and grant it access to the `pgm_auth` schema. The Authentication page includes a grants snippet.
+3. Set `AUTH_DATABASE_URL` to that role's connection string and set `AUTH_SECRET` to a unique random value of at least 32 characters on the application server.
+4. Keep `AUTH_ALLOW_SIGNUPS=false` until you are ready to accept new accounts. Set it to `true` to enable registration, then restart the app.
+5. Restrict `CORS_ORIGIN` to your browser app's exact origin and serve the API over HTTPS. Configure the trusted reverse proxy to overwrite `X-Forwarded-For` and `X-Real-IP`; the Auth API uses these headers for per-IP rate limits.
+
+Available routes are `POST /api/identity/register`, `POST /api/identity/login`, `GET /api/identity/me`, and `POST /api/identity/logout`. Passwords are hashed with scrypt; API tokens are random, expire after 12 hours, and only their hashes are stored in PostgreSQL. Do not store browser bearer tokens in `localStorage`; proxy them through your app server and use an HTTP-only, Secure cookie.
+
+After setup, the dashboard's Authentication page provides a searchable, paginated user directory with account creation, profile updates, enable/disable controls, password changes, session revocation, and deletion. Administrative actions require an authenticated dashboard session; demo mode uses isolated sample users.
+
+Password-reset email and external OIDC providers are not configured in this version. The Auth service requires its own `AUTH_DATABASE_URL`; it does not reuse the dashboard administrator's cookie or database password.
 
 ### 4. Start the development server
 
@@ -164,6 +185,8 @@ src/
 ├── app/
 │   ├── api/                 # Authenticated API route handlers
 │   │   └── table-admin/     # RLS, policy and table-structure operations
+│   │   └── identity/        # Application-user Auth API
+│   ├── authentication/      # Auth SQL setup and application integration
 │   ├── table-editor/        # Table and row editor
 │   ├── sql-editor/          # SQL editor and query history
 │   ├── databases/           # Database management

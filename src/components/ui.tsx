@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Info, X, type LucideIcon } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export function Panel({
   children,
@@ -120,6 +121,7 @@ export function Alert({
   children: ReactNode;
   onClose?: () => void;
 }) {
+  const { t } = useI18n();
   const style = alertStyles[tone];
   const Icon = style.icon;
 
@@ -131,7 +133,7 @@ export function Alert({
       <div className="min-w-0 flex-1 break-words">{children}</div>
 
       {onClose && (
-        <button onClick={onClose} aria-label="Dismiss" className="shrink-0">
+        <button onClick={onClose} aria-label={t("Dismiss")} className="shrink-0">
           <X size={16} />
         </button>
       )}
@@ -201,6 +203,8 @@ export function Modal({
   footer?: ReactNode;
   maxWidth?: string;
 }) {
+  const { t } = useI18n();
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
@@ -231,7 +235,7 @@ export function Modal({
 
           <button
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t("Close dialog")}
             className="text-[var(--muted)] transition hover:text-[var(--fg-strong)]"
           >
             <X size={19} />
