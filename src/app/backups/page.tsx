@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  CircleHelp,
   Database,
   Download,
   FileArchive,
@@ -66,6 +67,7 @@ export default function BackupsPage() {
 
   const [restoreFile, setRestoreFile] = useState<BackupFile | null>(null);
   const [targetDatabase, setTargetDatabase] = useState("");
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const loadBackups = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -245,17 +247,26 @@ export default function BackupsPage() {
           title={t("Backups")}
           description={t("Create plain-SQL dumps with pg_dump and restore them into a new database.")}
           actions={
-            <button
-              onClick={() => loadBackups(true)}
-              disabled={loading || refreshing}
-              className="flex items-center gap-2 rounded-md border border-[var(--border-4)] px-3 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--panel-2)] disabled:opacity-50"
-            >
-              <RefreshCw
-                size={14}
-                className={refreshing ? "animate-spin" : ""}
-              />
-              {t("Refresh")}
-            </button>
+            <>
+              <button
+                onClick={() => setHelpOpen(true)}
+                className="inline-flex items-center gap-2 rounded-md border border-[var(--border-4)] px-3 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--panel-2)]"
+              >
+                <CircleHelp size={14} />
+                {t("Backup guide")}
+              </button>
+              <button
+                onClick={() => loadBackups(true)}
+                disabled={loading || refreshing}
+                className="flex items-center gap-2 rounded-md border border-[var(--border-4)] px-3 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--panel-2)] disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={14}
+                  className={refreshing ? "animate-spin" : ""}
+                />
+                {t("Refresh")}
+              </button>
+            </>
           }
         />
 
@@ -289,6 +300,20 @@ export default function BackupsPage() {
             <code className="font-mono">PG_DUMP_PATH</code> and{" "}
             <code className="font-mono">PSQL_PATH</code> in{" "}
             <code className="font-mono">.env.local</code>.
+          </Alert>
+        )}
+
+        {data && !loading && toolsReady && stats.files === 0 && (
+          <Alert tone="warning">
+            <strong>{t("No database backup is stored yet.")}</strong>{" "}
+            {t("Create your first backup, keep an encrypted copy away from this server, and test a restore.")}
+            <button
+              onClick={() => setHelpOpen(true)}
+              className="ml-1 inline-flex items-center gap-1 font-semibold underline underline-offset-2"
+            >
+              <CircleHelp size={13} />
+              {t("How to set it up")}
+            </button>
           </Alert>
         )}
 
@@ -570,6 +595,46 @@ export default function BackupsPage() {
               </p>
             </div>
           </form>
+        </Modal>
+      )}
+      {helpOpen && (
+        <Modal
+          title={t("How to configure database backups")}
+          description={t("The backup runs on the machine hosting this dashboard, not inside PostgreSQL.")}
+          onClose={() => setHelpOpen(false)}
+          maxWidth="max-w-3xl"
+        >
+          <div className="space-y-5 text-xs leading-5 text-[var(--text-2)]">
+            <section>
+              <h3 className="mb-2 font-semibold">{t("1. Install PostgreSQL client tools")}</h3>
+              <p>{t("Install pg_dump and psql on the dashboard server. Use a client version that supports the PostgreSQL server version.")}</p>
+              <pre className="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-[11px]">{`# Debian / Ubuntu
+sudo apt install postgresql-client
+
+# macOS (Homebrew)
+brew install libpq
+
+# Windows
+Install PostgreSQL Command Line Tools, then add its bin folder to PATH.`}</pre>
+            </section>
+            <section>
+              <h3 className="mb-2 font-semibold">{t("2. Configure custom executable paths if needed")}</h3>
+              <p>{t("Create or edit .env.local in the dashboard project root, add absolute paths, then restart the dashboard process.")}</p>
+              <pre className="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-[11px]">{`PG_DUMP_PATH=/absolute/path/to/pg_dump
+PSQL_PATH=/absolute/path/to/psql`}</pre>
+            </section>
+            <section>
+              <h3 className="mb-2 font-semibold">{t("3. Create and verify a backup")}</h3>
+              <p>{t("Choose a database and select Create backup. Download or copy the generated SQL file, restore it into a separate test database, and verify that the application can read the restored data.")}</p>
+            </section>
+            <section>
+              <h3 className="mb-2 font-semibold">{t("4. Protect backup copies")}</h3>
+              <p>{t("Backups are plain SQL files on local disk. Encrypt them, restrict file permissions, copy them to separate off-site storage, define retention, and schedule recurring backups with your operating system or hosting provider.")}</p>
+            </section>
+            <p className="rounded-md border border-amber-500/20 bg-amber-500/5 p-3 text-[var(--muted)]">
+              {t("A file on the same server is not disaster protection. Do not put database passwords in backup files or commit backups to Git.")}
+            </p>
+          </div>
         </Modal>
       )}
     </AppShell>

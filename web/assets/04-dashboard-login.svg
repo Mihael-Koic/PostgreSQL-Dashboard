@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" fill="none">
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1 7 4 1 7" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <rect x="1" y="1" width="958" height="298" rx="22" fill="#101216" stroke="#292d35"/>
+  <rect x="62" y="66" width="246" height="168" rx="18" fill="#171a20" stroke="#343943"/>
+  <rect x="92" y="91" width="186" height="118" rx="10" fill="#0b0d10" stroke="#434a56"/>
+  <path d="M115 119h139m-139 20h139m-139 20h90" stroke="#636d7a" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="114" cy="185" r="7" fill="#22c55e"/>
+  <text x="184" y="226" fill="#f3f4f6" font-family="system-ui,sans-serif" font-size="14" font-weight="600" text-anchor="middle">SIGN IN</text>
+  <path d="M308 150h93" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="405" y="66" width="195" height="168" rx="18" fill="#171a20" stroke="#f59e0b"/>
+  <path d="M474 112a21 21 0 1 1 42 0v15m-51 0h60v44h-60z" fill="#241b12" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="504" cy="144" r="4" fill="#fbbf24"/><path d="M504 148v8" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <text x="502" y="210" fill="#f3f4f6" font-family="system-ui,sans-serif" font-size="13" font-weight="600" text-anchor="middle">SESSION COOKIE</text>
+  <path d="M600 150h91" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="694" y="66" width="202" height="168" rx="18" fill="#171a20" stroke="#343943"/>
+  <ellipse cx="795" cy="112" rx="39" ry="13" fill="#1e252a" stroke="#60a5fa" stroke-width="2"/>
+  <path d="M756 112v48c0 8 17 15 39 15s39-7 39-15v-48m-78 24c0 8 17 15 39 15s39-7 39-15" stroke="#60a5fa" stroke-width="2"/>
+  <path d="m782 145 9 8 17-19" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="795" y="210" fill="#f3f4f6" font-family="system-ui,sans-serif" font-size="14" font-weight="600" text-anchor="middle">SQL CHECK</text>
+</svg>

@@ -41,6 +41,7 @@ export function proxy(request: NextRequest) {
   const isAuthApi = pathname.startsWith("/api/auth/");
   const isIdentityApi = pathname.startsWith("/api/identity/");
   const isLoginPage = pathname === "/login";
+  const isSetupGuidePage = pathname === "/setup-guide";
 
   if (isApi && request.method === "OPTIONS") {
     return withCors(new NextResponse(null, { status: 204 }));
@@ -63,7 +64,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  if (!session && !isAuthApi && !isIdentityApi && !isLoginPage) {
+  if (!session && !isAuthApi && !isIdentityApi && !isLoginPage && !isSetupGuidePage) {
     if (isApi) {
       return withCors(
         NextResponse.json(

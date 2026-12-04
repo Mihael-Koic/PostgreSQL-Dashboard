@@ -7,6 +7,7 @@ import {
   Check,
   Clipboard,
   Code2,
+  CircleHelp,
   ExternalLink,
   KeyRound,
   LockKeyhole,
@@ -100,6 +101,7 @@ export default function AuthenticationPage() {
   const [isDemo, setIsDemo] = useState(false);
   const [baseUrl, setBaseUrl] = useState("");
   const [tab, setTab] = useState<AuthTab>("users");
+  const [authGuideOpen, setAuthGuideOpen] = useState(false);
   const [filter, setFilter] = useState<UserFilter>("all");
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
@@ -648,7 +650,18 @@ export async function logout(token) {
               <PanelHeader
                 title={t("Auth service configuration")}
                 description={t("The Auth API uses a separate restricted database connection from the dashboard's PostgreSQL administrator login.")}
-                actions={<Badge tone={ready ? "green" : "amber"}>{ready ? t("Ready") : t("Setup required")}</Badge>}
+                actions={
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setAuthGuideOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-2)] px-3 py-2 text-xs text-[var(--text-2)] hover:text-[var(--fg-strong)]"
+                    >
+                      <CircleHelp size={14} />
+                      {t("Where and how to configure")}
+                    </button>
+                    <Badge tone={ready ? "green" : "amber"}>{ready ? t("Ready") : t("Setup required")}</Badge>
+                  </div>
+                }
               />
               <div className="grid gap-3 p-4 sm:grid-cols-2">
                 <StatusItem label="AUTH_DATABASE_URL" enabled={Boolean(status?.databaseConfigured)} loading={loading} />
@@ -664,8 +677,10 @@ export async function logout(token) {
                   {status?.database && <span className="text-xs text-[var(--muted)]">{t("Database: {database}", { database: status.database })}</span>}
                 </div>
                 <p className="mt-3 text-xs leading-5 text-[var(--muted)]">
-                  {t("Configure")} <code>AUTH_DATABASE_URL</code> {t("and a unique")} <code>AUTH_SECRET</code> {t("in the server's")}
-                  <code> .env.local</code>, {t("then restart the app. Enable public registration only when ready with")}
+                  {t("Set these values on the machine or container that runs the dashboard application. They do not belong in PostgreSQL's postgresql.conf or in browser code.")}
+                  {" "}{t("For a local checkout, put them in")} <code>.env.local</code> {t("in the project root, then restart the Next.js server.")}
+                  {" "}{t("For Docker or a hosting provider, use that runtime's environment-variable or secret settings instead.")}
+                  {" "}{t("Enable public registration only when ready with")}
                   <code> AUTH_ALLOW_SIGNUPS=true</code>. {t("Secrets are never shown in this browser.")}
                 </p>
               </div>
@@ -808,6 +823,40 @@ export async function logout(token) {
               <span className="block text-[11px] text-[var(--muted)]">{t("At least 12 characters. Share it through a secure channel.")}</span>
             </label>
           </form>
+        </Modal>
+      )}
+
+      {authGuideOpen && (
+        <Modal
+          title={t("Configure the Auth API")}
+          description={t("Set these values where the PostgreSQL Manager Next.js process runs, not on the user's device.")}
+          onClose={() => setAuthGuideOpen(false)}
+          maxWidth="max-w-3xl"
+        >
+          <div className="space-y-5 text-xs leading-5 text-[var(--text-2)]">
+            <section>
+              <h3 className="mb-2 font-semibold">{t("1. Prepare a separate Auth database role")}</h3>
+              <p>{t("Apply the Auth schema using the connected administrator session, create a login role with a strong unique password, then apply the Runtime database grants shown on this page. Do not use the postgres superuser for AUTH_DATABASE_URL.")}</p>
+              <pre className="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-[11px]">{`CREATE ROLE pgm_auth_api LOGIN PASSWORD 'replace-with-a-unique-secret';`}</pre>
+            </section>
+            <section>
+              <h3 className="mb-2 font-semibold">{t("2. Add environment variables to the application runtime")}</h3>
+              <p>{t("For local development, create .env.local beside package.json in the project root. If the app runs in Docker, configure these variables for the app container; localhost inside that container is not the PostgreSQL container.")}</p>
+              <pre className="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-[11px]">{`AUTH_DATABASE_URL=postgresql://pgm_auth_api:<URL-encoded-password>@<database-host>:5432/postgres
+AUTH_SECRET=<random-secret-of-at-least-32-characters>
+AUTH_ALLOW_SIGNUPS=false
+CORS_ORIGIN=https://your-frontend.example.com`}</pre>
+              <p className="mt-2">{t("On a shared Docker network, use the PostgreSQL service/container DNS name as database-host. Generate a secret with Node.js:")} <code className="break-all">node -e &quot;console.log(require(&apos;node:crypto&apos;).randomBytes(48).toString(&apos;base64url&apos;))&quot;</code></p>
+            </section>
+            <section>
+              <h3 className="mb-2 font-semibold">{t("3. Restart and verify")}</h3>
+              <p>{t("Save .env.local and restart or redeploy the dashboard process; environment changes are not picked up by a running server. Return here and refresh: database configured, secret configured, database connection and SQL schema should all show Ready.")}</p>
+              <p className="mt-2">{t("Keep AUTH_ALLOW_SIGNUPS=false until public registration is intended. Set CORS_ORIGIN to the exact HTTPS browser-app origin; CORS is not an authentication mechanism.")}</p>
+            </section>
+            <p className="rounded-md border border-amber-500/20 bg-amber-500/5 p-3 text-[var(--muted)]">
+              {t("Never commit .env.local, real database URLs or secret values. If credentials are exposed, rotate them immediately.")}
+            </p>
+          </div>
         </Modal>
       )}
 

@@ -16,7 +16,7 @@ import {
   RefreshCw,
   Rows3,
   ShieldAlert,
-  Table2,
+  Terminal,
   Trash2,
 } from "lucide-react";
 import AppShell from "@/components/app-shell";
@@ -569,16 +569,47 @@ export default function SqlEditorPage() {
                 }
               />
 
+              <div className="overflow-hidden rounded-b-lg bg-[#0b1117] text-slate-200">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/70 bg-[#111923] px-4 py-2.5 text-[10px]">
+                  <div className="flex items-center gap-2">
+                    <span className="flex gap-1" aria-hidden="true">
+                      <span className="h-2 w-2 rounded-full bg-red-400" />
+                      <span className="h-2 w-2 rounded-full bg-amber-400" />
+                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                    </span>
+                    <Terminal size={13} className="text-emerald-300" />
+                    <span className="font-semibold tracking-wide text-slate-200">psql</span>
+                    <span className="font-mono text-slate-400">{response?.database ?? database}</span>
+                  </div>
+                  <span className="font-mono text-slate-400">
+                    {response
+                      ? t("Finished in {time} ms", { time: response.executionTime })
+                      : running
+                        ? t("Executing query...")
+                        : t("Waiting for a query")}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 border-b border-slate-700/70 px-4 py-3 font-mono text-[11px]">
+                  <span className="shrink-0 font-semibold text-emerald-300">postgres=&gt;</span>
+                  <span className="text-slate-300">{currentResult?.command || t("No command executed")}</span>
+                  {currentResult && (
+                    <span className="ml-auto shrink-0 text-slate-500">
+                      {t("{count} rows", { count: currentResult.rowCount ?? 0 })}
+                    </span>
+                  )}
+                </div>
+
           {!response && !running && (
-            <EmptyState
-              icon={Table2}
-              title={t("No query results")}
-              description={t("Write SQL above and press Run. Use the help button for SQL recipes.")}
-            />
+            <div className="px-5 py-14 text-center font-mono text-xs text-slate-400">
+              <p>{t("No query results")}</p>
+              <p className="mt-2 text-[10px] text-slate-500">
+                {t("Write SQL above and press Run. Use the help button for SQL recipes.")}
+              </p>
+            </div>
           )}
 
           {running && (
-            <div className="flex items-center justify-center gap-3 px-5 py-16 text-xs text-[var(--muted)]">
+            <div className="flex items-center justify-center gap-3 px-5 py-16 font-mono text-xs text-emerald-300">
               <RefreshCw size={16} className="animate-spin" />
               {t("Executing query...")}
             </div>
@@ -586,15 +617,15 @@ export default function SqlEditorPage() {
 
           {response && !running && (
             <>
-              <div className="flex flex-wrap items-center gap-1 border-b border-[var(--border)] px-3 py-2">
+              <div className="flex flex-wrap items-center gap-1 border-b border-slate-700/70 bg-[#111923] px-3 py-2">
                 {response.results.map((result, index) => (
                   <button
                     key={index}
                     onClick={() => setActiveResult(index)}
                     className={`flex items-center gap-2 rounded px-3 py-1.5 text-[11px] transition ${
                       activeResult === index
-                        ? "bg-[var(--accent-muted)] text-[var(--accent-soft)]"
-                        : "text-[var(--muted)] hover:bg-[var(--hover)]"
+                        ? "bg-emerald-400/10 text-emerald-300"
+                        : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
                     }`}
                   >
                     <span className="font-mono">{result.command || "QUERY"}</span>
@@ -606,7 +637,7 @@ export default function SqlEditorPage() {
               </div>
 
               {currentResult?.truncated && (
-                <div className="border-b border-amber-500/20 bg-amber-500/10 px-5 py-2 text-[11px] text-amber-300">
+                <div className="border-b border-amber-500/20 bg-amber-500/10 px-5 py-2 font-mono text-[11px] text-amber-300">
                   {t("Result truncated to the first 500 rows. Limit your query for the full data set.")}
                 </div>
               )}
@@ -614,15 +645,15 @@ export default function SqlEditorPage() {
               <div className="max-h-[520px] overflow-auto">
                 {currentResult && currentResult.columns.length > 0 ? (
                   <table className="w-full min-w-max text-left text-xs">
-                    <thead className="sticky top-0 bg-[var(--panel-2)] text-[var(--muted)]">
+                    <thead className="sticky top-0 bg-[#141d28] font-mono text-slate-300">
                       <tr>
-                        <th className="w-12 border-b border-[var(--border-2)] px-3 py-3 text-[10px]">
+                        <th className="w-12 border-b border-slate-700 px-3 py-3 text-[10px] text-slate-500">
                           #
                         </th>
                         {currentResult.columns.map((column) => (
                           <th
                             key={column.name}
-                            className="border-b border-[var(--border-2)] px-4 py-3 font-medium"
+                            className="border-b border-slate-700 px-4 py-3 font-medium"
                           >
                             {column.name}
                           </th>
@@ -630,10 +661,10 @@ export default function SqlEditorPage() {
                       </tr>
                     </thead>
 
-                    <tbody className="divide-y divide-[var(--border-3)]">
+                    <tbody className="divide-y divide-slate-800 font-mono">
                       {currentResult.rows.map((row, rowIndex) => (
-                        <tr key={rowIndex} className="hover:bg-[var(--panel-2)]">
-                          <td className="px-3 py-2.5 text-[10px] text-[var(--muted-3)]">
+                        <tr key={rowIndex} className="hover:bg-white/[0.03]">
+                          <td className="px-3 py-2.5 text-[10px] text-slate-500">
                             {rowIndex + 1}
                           </td>
                           {currentResult.columns.map((column) => (
@@ -641,8 +672,8 @@ export default function SqlEditorPage() {
                               key={column.name}
                               className={`max-w-[360px] truncate px-4 py-2.5 ${
                                 row[column.name] === null
-                                  ? "italic text-[var(--muted-3)]"
-                                  : "text-[var(--text-2)]"
+                                  ? "italic text-slate-500"
+                                  : "text-slate-200"
                               }`}
                               title={formatCell(row[column.name])}
                             >
@@ -656,7 +687,7 @@ export default function SqlEditorPage() {
                         <tr>
                           <td
                             colSpan={currentResult.columns.length + 1}
-                            className="px-5 py-12 text-center text-[var(--muted)]"
+                            className="px-5 py-12 text-center font-mono text-slate-400"
                           >
                             {t("Command completed successfully with no returned rows.")}
                           </td>
@@ -665,7 +696,7 @@ export default function SqlEditorPage() {
                     </tbody>
                   </table>
                 ) : (
-                  <div className="flex items-center justify-center gap-2 px-5 py-12 text-xs text-[var(--accent)]">
+                  <div className="flex items-center justify-center gap-2 px-5 py-12 font-mono text-xs text-emerald-300">
                     <CheckCircle2 size={16} />
                     {currentResult?.command || t("Command")} {t("completed successfully")}
                     {currentResult?.rowCount !== null
@@ -675,7 +706,7 @@ export default function SqlEditorPage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-4 py-2.5 text-[10px] text-[var(--muted-3)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-700/70 bg-[#111923] px-4 py-2.5 font-mono text-[10px] text-slate-400">
                 <span className="flex items-center gap-1.5">
                   <Rows3 size={11} />
                   {t("{count} rows", { count: currentResult?.rowCount ?? 0 })}
@@ -687,6 +718,7 @@ export default function SqlEditorPage() {
               </div>
             </>
           )}
+              </div>
             </div>
           ) : (
             <div

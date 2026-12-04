@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { Database, ShieldCheck } from "lucide-react";
-import LoginForm, { DemoButton, LoginFooter, LoginNotice, LoginSubtitle } from "./login-form";
+import LoginForm, {
+  LoginFooter,
+  LoginLanguageToggle,
+  LoginNotice,
+  LoginSetupGuideLink,
+  LoginSubtitle,
+} from "./login-form";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -16,7 +22,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4 py-10 text-[var(--fg)]">
-      <div className="w-full max-w-md">
+      <main className="w-full max-w-md">
         <div className="mb-7 flex items-center justify-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent)]">
             <Database size={22} className="text-[var(--accent-contrast)]" />
@@ -26,7 +32,6 @@ export default function LoginPage() {
             <div className="text-xs text-[var(--muted)]">
               <LoginSubtitle />
             </div>
-            <DemoButton />
           </div>
         </div>
 
@@ -47,10 +52,15 @@ export default function LoginPage() {
           />
         </div>
 
-        <p className="mt-5 text-center text-[11px] text-[var(--muted-3)]">
-          <LoginFooter />
+        <p className="mt-4 text-center text-xs text-[var(--muted)]">
+          <LoginSetupGuideLink />
         </p>
-      </div>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-1 text-[11px] text-[var(--muted-3)]">
+          <LoginFooter />
+          <span aria-hidden="true">·</span>
+          <LoginLanguageToggle />
+        </div>
+      </main>
     </div>
   );
 }

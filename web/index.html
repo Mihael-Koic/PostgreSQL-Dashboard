@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0d10">
+    <meta
+      name="description"
+      content="PostgreSQL Manager is a free, open-source dashboard you run on your own infrastructure. Explore its features and follow the setup guide."
+      data-content-en="PostgreSQL Manager is a free, open-source dashboard you run on your own infrastructure. Explore its features and follow the setup guide."
+      data-content-hr="PostgreSQL Manager je besplatna nadzorna ploča otvorenog koda koju pokrećete na vlastitoj infrastrukturi. Pogledajte mogućnosti i vodič za postavljanje."
+    >
+    <title
+      data-en="PostgreSQL Manager — Your database, your control"
+      data-hr="PostgreSQL Manager — Vaša baza, vaša kontrola"
+    >PostgreSQL Manager — Vaša baza, vaša kontrola</title>
+    <link rel="icon" href="assets/01-architecture.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-en="Skip to content" data-hr="Preskoči na sadržaj">Preskoči na sadržaj</a>
+    <header class="site-header">
+      <div class="container header-row">
+        <a class="brand" href="#" aria-label="PostgreSQL Manager">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <ellipse cx="16" cy="8" rx="10" ry="4" stroke="currentColor" stroke-width="2"/>
+              <path d="M6 8v15c0 2.2 4.5 4 10 4s10-1.8 10-4V8M6 15.5c0 2.2 4.5 4 10 4s10-1.8 10-4" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">PostgreSQL <strong>Manager</strong></span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Main navigation" data-aria-en="Main navigation" data-aria-hr="Glavna navigacija">
+          <a href="#features" data-en="Features" data-hr="Mogućnosti">Mogućnosti</a>
+          <a href="#how-it-works" data-en="How it works" data-hr="Kako radi">Kako radi</a>
+          <a href="#guide" data-en="Setup guide" data-hr="Vodič za postavljanje">Vodič za postavljanje</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="language-toggle" type="button" data-lang-toggle aria-label="Switch to English" data-label-en="Switch to Croatian" data-label-hr="Prebaci na engleski">EN</button>
+          <a class="header-github" href="https://github.com/Mihael-Koic/PostgreSQL-Dashboard" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.32-3.76-1.32-.5-1.3-1.24-1.65-1.24-1.65-1.01-.7.08-.69.08-.69 1.12.08 1.7 1.16 1.7 1.16.99 1.7 2.6 1.21 3.24.93.1-.72.39-1.21.7-1.49-2.47-.28-5.06-1.24-5.06-5.5 0-1.22.44-2.21 1.16-2.99-.12-.28-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.1-1.43 3.05-1.14 3.05-1.14.61 1.54.23 2.68.11 2.96.72.78 1.16 1.77 1.16 2.99 0 4.27-2.6 5.22-5.08 5.49.4.35.75 1.02.75 2.06v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/>
+            </svg>
+            <span data-en="GitHub" data-hr="GitHub">GitHub</span>
+          </a>
+          <details class="mobile-menu">
+            <summary aria-label="Open navigation menu" data-label-en="Open navigation menu" data-label-hr="Otvori navigaciju">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </summary>
+            <nav aria-label="Mobile navigation" data-aria-en="Mobile navigation" data-aria-hr="Mobilna navigacija">
+              <a href="#features" data-en="Features" data-hr="Mogućnosti">Mogućnosti</a>
+              <a href="#how-it-works" data-en="How it works" data-hr="Kako radi">Kako radi</a>
+              <a href="#guide" data-en="Setup guide" data-hr="Vodič za postavljanje">Vodič za postavljanje</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero container">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span><span data-en="OPEN SOURCE · SELF-HOSTED" data-hr="OTVOREN KOD · NA VLASTITOM POSLUŽITELJU">OTVOREN KOD · NA VLASTITOM POSLUŽITELJU</span></p>
+          <h1><span data-en="Your PostgreSQL." data-hr="Vaš PostgreSQL.">Vaš PostgreSQL.</span><br><em data-en="Your control." data-hr="Vaša kontrola.">Vaša kontrola.</em></h1>
+          <p class="hero-lead" data-en="A clear, powerful dashboard for the PostgreSQL server you choose. Explore databases, edit tables, run SQL, review security and manage backups — on infrastructure you control." data-hr="Jasna i moćna nadzorna ploča za PostgreSQL poslužitelj koji sami odaberete. Pregledavajte baze, uređujte tablice, pokrećite SQL, provjerite sigurnost i upravljajte sigurnosnim kopijama — na infrastrukturi pod vašom kontrolom.">Jasna i moćna nadzorna ploča za PostgreSQL poslužitelj koji sami odaberete. Pregledavajte baze, uređujte tablice, pokrećite SQL, provjerite sigurnost i upravljajte sigurnosnim kopijama — na infrastrukturi pod vašom kontrolom.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://github.com/Mihael-Koic/PostgreSQL-Dashboard/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">
+              <span data-en="Download the project" data-hr="Preuzmi projekt">Preuzmi projekt</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="button button-secondary" href="#guide">
+              <span data-en="Explore the setup guide" data-hr="Pogledaj vodič za postavljanje">Pogledaj vodič za postavljanje</span>
+            </a>
+          </div>
+          <div class="hero-facts" aria-label="Project facts" data-aria-en="Project facts" data-aria-hr="Informacije o projektu">
+            <span><i aria-hidden="true">01</i><span data-en="MIT licensed" data-hr="MIT licenca">MIT licenca</span></span>
+            <span><i aria-hidden="true">02</i><span data-en="Your server, your rules" data-hr="Vaš poslužitelj, vaša pravila">Vaš poslužitelj, vaša pravila</span></span>
+          </div>
+        </div>
+
+        <div class="product-stage" aria-label="Dashboard preview" data-aria-en="Dashboard preview" data-aria-hr="Pregled nadzorne ploče">
+          <div class="stage-glow"></div>
+          <div class="dashboard-preview" aria-hidden="true">
+            <div class="preview-topbar">
+              <div class="window-dots"><i></i><i></i><i></i></div>
+              <span class="preview-title">PostgreSQL Manager</span>
+              <span class="preview-online"><i></i><span data-en="CONNECTED" data-hr="POVEZANO">POVEZANO</span></span>
+            </div>
+            <div class="preview-layout">
+              <aside class="preview-sidebar">
+                <div class="preview-brand-mark">P</div>
+                <span class="sidebar-active"><b></b><span data-en="Overview" data-hr="Pregled">Pregled</span></span>
+                <span><b></b><span data-en="Databases" data-hr="Baze podataka">Baze podataka</span></span>
+                <span><b></b><span data-en="Table editor" data-hr="Uređivač tablica">Uređivač tablica</span></span>
+                <span><b></b><span data-en="SQL editor" data-hr="SQL uređivač">SQL uređivač</span></span>
+                <span><b></b><span data-en="Security" data-hr="Sigurnost">Sigurnost</span></span>
+              </aside>
+              <div class="preview-main">
+                <div class="preview-heading">
+                  <div><small data-en="SERVER OVERVIEW" data-hr="PREGLED POSLUŽITELJA">PREGLED POSLUŽITELJA</small><strong data-en="Database at a glance" data-hr="Pregled baze podataka">Pregled baze podataka</strong></div>
+                  <span class="preview-chip">postgres <i></i></span>
+                </div>
+                <div class="preview-metrics">
+                  <div><small data-en="DATABASES" data-hr="BAZE">BAZE</small><strong>04</strong><span data-en="available" data-hr="dostupne">dostupne</span></div>
+                  <div><small data-en="CONNECTIONS" data-hr="VEZE">VEZE</small><strong>12<span class="metric-total"> / 100</span></strong><span class="metric-good" data-en="Healthy" data-hr="U redu">U redu</span></div>
+                  <div><small data-en="STORAGE" data-hr="POHRANA">POHRANA</small><strong>2.4<span class="metric-unit"> GB</span></strong><span data-en="Across databases" data-hr="Ukupno u bazama">Ukupno u bazama</span></div>
+                </div>
+                <div class="preview-chart">
+                  <div class="chart-caption"><span data-en="Connection activity" data-hr="Aktivnost veza">Aktivnost veza</span><span class="chart-period">24h</span></div>
+                  <div class="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+                <div class="preview-query"><span class="query-prompt">postgres=#</span><span>SELECT current_database();</span><span class="query-success">✓ <span data-en="Query complete" data-hr="Upit izvršen">Upit izvršen</span></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-note note-top"><span class="note-icon note-icon-orange">⌘</span><span><strong>SQL</strong><small data-en="Ready when you are" data-hr="Spreman za vaš upit">Spreman za vaš upit</small></span></div>
+          <div class="floating-note note-bottom"><span class="note-icon note-icon-blue">✓</span><span><strong data-en="Your data stays yours" data-hr="Vaši podaci ostaju vaši">Vaši podaci ostaju vaši</strong><small data-en="Self-hosted by design" data-hr="Dizajniran za vlastiti hosting">Dizajniran za vlastiti hosting</small></span></div>
+        </div>
+      </section>
+
+      <section class="section-band">
+        <div class="container trust-row">
+          <p data-en="A tool for your own PostgreSQL. Not a hosted database service." data-hr="Alat za vaš PostgreSQL. Nije usluga hostanja baze podataka.">Alat za vaš PostgreSQL. Nije usluga hostanja baze podataka.</p>
+          <span><b>MIT</b><span data-en="Open-source license" data-hr="Licenca otvorenog koda">Licenca otvorenog koda</span></span>
+          <span><b>01</b><span data-en="You host the dashboard" data-hr="Vi hostate nadzornu ploču">Vi hostate nadzornu ploču</span></span>
+          <span><b>02</b><span data-en="You choose the database" data-hr="Vi birate bazu">Vi birate bazu</span></span>
+        </div>
+      </section>
+
+      <section class="section container" id="features">
+        <div class="section-heading">
+          <p class="section-kicker" data-en="A PRACTICAL TOOLKIT" data-hr="PRAKTIČAN SKUP ALATA">PRAKTIČAN SKUP ALATA</p>
+          <h2><span data-en="Everything you need to work" data-hr="Sve za rad">Sve za rad</span><br><em data-en="closer to your data." data-hr="bliže vašim podacima.">bliže vašim podacima.</em></h2>
+          <p data-en="One self-hosted workspace for the everyday work of exploring, querying and maintaining PostgreSQL." data-hr="Jedno samostalno hostano radno okruženje za pregledavanje, upite i održavanje PostgreSQL-a.">Jedno samostalno hostano radno okruženje za pregledavanje, upite i održavanje PostgreSQL-a.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon orange"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+            <h3 data-en="See the whole picture" data-hr="Jasan pregled poslužitelja">Jasan pregled poslužitelja</h3>
+            <p data-en="Review database size, connections, server version, activity and the tables using the most storage." data-hr="Pregledajte veličinu baza, veze, verziju poslužitelja, aktivnost i tablice koje zauzimaju najviše prostora.">Pregledajte veličinu baza, veze, verziju poslužitelja, aktivnost i tablice koje zauzimaju najviše prostora.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon blue"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 10v9" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 7.5h.01M10 7.5h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+            <h3 data-en="Explore tables visually" data-hr="Vizualno uređujte tablice">Vizualno uređujte tablice</h3>
+            <p data-en="Browse and edit rows, inspect columns and indexes, and work with constraints without losing sight of the schema." data-hr="Pregledavajte i uređujte retke, stupce i indekse te upravljajte ograničenjima uz jasan prikaz sheme.">Pregledavajte i uređujte retke, stupce i indekse te upravljajte ograničenjima uz jasan prikaz sheme.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon purple"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3 data-en="Write SQL with context" data-hr="Pišite SQL uz potreban kontekst">Pišite SQL uz potreban kontekst</h3>
+            <p data-en="Run queries in a dedicated editor, review query history and export results when you need them." data-hr="Izvodite upite u zasebnom uređivaču, pregledajte povijest i izvezite rezultate.">Izvodite upite u zasebnom uređivaču, pregledajte povijest i izvezite rezultate.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon green"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3 data-en="Understand access and security" data-hr="Provjerite pristup i sigurnost">Provjerite pristup i sigurnost</h3>
+            <p data-en="Inspect roles, SSL status, row-level security and policies, and get practical pointers for safer configuration." data-hr="Pregledajte uloge, SSL, sigurnost na razini redaka i pravila te dobijte praktične smjernice za sigurnije postavljanje.">Pregledajte uloge, SSL, sigurnost na razini redaka i pravila te dobijte praktične smjernice za sigurnije postavljanje.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon yellow"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4.5 7.7 7.5 4.2 7.5-4.2M12 12v8.5M8 5.3l8 4.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+            <h3 data-en="Manage your own backups" data-hr="Upravljajte vlastitim kopijama">Upravljajte vlastitim kopijama</h3>
+            <p data-en="Create and restore plain-SQL backups with PostgreSQL client tools installed on the machine running the manager." data-hr="Izrađujte i vraćajte SQL sigurnosne kopije pomoću PostgreSQL alata instaliranih na računalu koje pokreće Manager.">Izrađujte i vraćajte SQL sigurnosne kopije pomoću PostgreSQL alata instaliranih na računalu koje pokreće Manager.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon cyan"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 9h10M7 13h5m-5 3h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3 data-en="Built to be self-hosted" data-hr="Namijenjen vlastitom hostingu">Namijenjen vlastitom hostingu</h3>
+            <p data-en="The app connects directly to the PostgreSQL server you configure. Your database and infrastructure stay yours." data-hr="Aplikacija se izravno povezuje s PostgreSQL poslužiteljem koji odaberete. Baza i infrastruktura ostaju vaši.">Aplikacija se izravno povezuje s PostgreSQL poslužiteljem koji odaberete. Baza i infrastruktura ostaju vaši.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="how-section" id="how-it-works">
+        <div class="container how-layout">
+          <div class="section-heading">
+            <p class="section-kicker" data-en="YOUR SETUP, YOUR CHOICE" data-hr="VI BIRATE SVOJE POSTAVLJANJE">VI BIRATE SVOJE POSTAVLJANJE</p>
+            <h2><span data-en="Up and running" data-hr="Počnite raditi">Počnite raditi</span><br><em data-en="on your terms." data-hr="na svoj način.">na svoj način.</em></h2>
+            <p data-en="The project website is just documentation. Download the manager source and run it wherever it can securely reach your database." data-hr="Ova stranica služi za predstavljanje i upute. Preuzmite izvorni kod Managera i pokrenite ga ondje gdje može sigurno pristupiti vašoj bazi.">Ova stranica služi za predstavljanje i upute. Preuzmite izvorni kod Managera i pokrenite ga ondje gdje može sigurno pristupiti vašoj bazi.</p>
+            <a class="text-link" href="https://github.com/Mihael-Koic/PostgreSQL-Dashboard" target="_blank" rel="noopener noreferrer"><span data-en="Browse the source repository" data-hr="Otvori izvorni kod na GitHubu">Otvori izvorni kod na GitHubu</span><span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="flow-list">
+            <article><span>01</span><div><h3 data-en="Download the project" data-hr="Preuzmite projekt">Preuzmite projekt</h3><p data-en="Clone the GitHub repository or download its ZIP archive." data-hr="Klonirajte GitHub repozitorij ili preuzmite ZIP arhivu.">Klonirajte GitHub repozitorij ili preuzmite ZIP arhivu.</p></div></article>
+            <article><span>02</span><div><h3 data-en="Choose your PostgreSQL server" data-hr="Odaberite PostgreSQL poslužitelj">Odaberite PostgreSQL poslužitelj</h3><p data-en="Use an existing database or start a local PostgreSQL container with Docker." data-hr="Koristite postojeću bazu ili pokrenite lokalni PostgreSQL spremnik pomoću Dockera.">Koristite postojeću bazu ili pokrenite lokalni PostgreSQL spremnik pomoću Dockera.</p></div></article>
+            <article><span>03</span><div><h3 data-en="Run the manager where it can reach the database" data-hr="Pokrenite Manager uz mrežni pristup bazi">Pokrenite Manager uz mrežni pristup bazi</h3><p data-en="Install Node.js dependencies, set a production secret and start the app on your own machine or server." data-hr="Instalirajte Node.js pakete, postavite produkcijsku tajnu i pokrenite aplikaciju na svom računalu ili poslužitelju.">Instalirajte Node.js pakete, postavite produkcijsku tajnu i pokrenite aplikaciju na svom računalu ili poslužitelju.</p></div></article>
+            <article><span>04</span><div><h3 data-en="Connect and start managing" data-hr="Povežite se i počnite upravljati">Povežite se i počnite upravljati</h3><p data-en="Enter the PostgreSQL connection details in the dashboard login form and begin with a read-only test query." data-hr="Unesite podatke za povezivanje na PostgreSQL u prijavi i počnite provjerom SQL upita samo za čitanje.">Unesite podatke za povezivanje na PostgreSQL u prijavi i počnite provjerom SQL upita samo za čitanje.</p></div></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="guide-section section container" id="guide">
+        <div class="guide-intro">
+          <div class="section-heading">
+            <p class="section-kicker" data-en="THE BEGINNER'S WALKTHROUGH" data-hr="VODIČ ZA POČETNIKE">VODIČ ZA POČETNIKE</p>
+            <h2><span data-en="From a fresh install" data-hr="Od prve instalacije">Od prve instalacije</span><br><em data-en="to a safe connection." data-hr="do sigurne veze.">do sigurne veze.</em></h2>
+            <p data-en="Follow the same practical setup path included in the manager: local Docker PostgreSQL, the built-in Node.js API, a connection test and an optional protected Cloudflare Tunnel." data-hr="Pratite praktični vodič iz samog Managera: lokalni PostgreSQL u Dockeru, ugrađeni Node.js API, provjeru veze i opcionalni zaštićeni Cloudflare Tunnel.">Pratite praktični vodič iz samog Managera: lokalni PostgreSQL u Dockeru, ugrađeni Node.js API, provjeru veze i opcionalni zaštićeni Cloudflare Tunnel.</p>
+          </div>
+          <aside class="safety-card">
+            <span class="safety-icon" aria-hidden="true">!</span>
+            <div><strong data-en="Keep PostgreSQL private" data-hr="Držite PostgreSQL privatnim">Držite PostgreSQL privatnim</strong><p data-en="Do not expose port 5432 to the public internet. If you publish the dashboard, protect it with HTTPS and an access gate such as Cloudflare Access." data-hr="Nemojte izlagati port 5432 javnom internetu. Ako objavite nadzornu ploču, zaštitite je HTTPS-om i kontrolom pristupa poput Cloudflare Accessa.">Nemojte izlagati port 5432 javnom internetu. Ako objavite nadzornu ploču, zaštitite je HTTPS-om i kontrolom pristupa poput Cloudflare Accessa.</p></div>
+          </aside>
+        </div>
+
+        <div class="guide-steps">
+          <article class="guide-step" id="step-prepare">
+            <div class="step-copy">
+              <div class="step-title"><span>01</span><div><small data-en="PREPARE" data-hr="PRIPREMA">PRIPREMA</small><h3 data-en="Get the essentials ready" data-hr="Pripremite osnovne alate">Pripremite osnovne alate</h3></div></div>
+              <p data-en="You will need Docker Desktop, Node.js 20.9 or later, Git, and a password manager. Install Docker and make sure it is running before continuing." data-hr="Trebat će vam Docker Desktop, Node.js 20.9 ili noviji, Git i upravitelj lozinki. Prije nastavka instalirajte Docker i provjerite da je pokrenut.">Trebat će vam Docker Desktop, Node.js 20.9 ili noviji, Git i upravitelj lozinki. Prije nastavka instalirajte Docker i provjerite da je pokrenut.</p>
+              <details class="step-details">
+                <summary data-en="What you will set up" data-hr="Što ćete postaviti">Što ćete postaviti</summary>
+                <ul><li data-en="PostgreSQL runs in a local Docker container." data-hr="PostgreSQL radi u lokalnom Docker spremniku.">PostgreSQL radi u lokalnom Docker spremniku.</li><li data-en="The manager runs as a Node.js app on your computer or server." data-hr="Manager radi kao Node.js aplikacija na vašem računalu ili poslužitelju.">Manager radi kao Node.js aplikacija na vašem računalu ili poslužitelju.</li><li data-en="Only the manager server connects to PostgreSQL; the browser does not connect directly to port 5432." data-hr="Samo poslužitelj Managera povezuje se s PostgreSQL-om; preglednik se ne spaja izravno na port 5432.">Samo poslužitelj Managera povezuje se s PostgreSQL-om; preglednik se ne spaja izravno na port 5432.</li></ul>
+              </details>
+            </div>
+            <figure class="step-visual"><img src="assets/01-architecture.svg" alt="Dijagram: preglednik, zaštićeni API i privatna PostgreSQL baza" data-alt-en="Diagram: browser, protected API and private PostgreSQL database" data-alt-hr="Dijagram: preglednik, zaštićeni API i privatna PostgreSQL baza" width="960" height="300" loading="lazy"></figure>
+          </article>
+
+          <article class="guide-step" id="step-docker">
+            <div class="step-copy">
+              <div class="step-title"><span>02</span><div><small data-en="DATABASE" data-hr="BAZA PODATAKA">BAZA PODATAKA</small><h3 data-en="Start PostgreSQL with Docker" data-hr="Pokrenite PostgreSQL u Dockeru">Pokrenite PostgreSQL u Dockeru</h3></div></div>
+              <p data-en="Create compose.yaml in the dashboard project folder. This development example binds PostgreSQL to this computer only and keeps its files in a named volume." data-hr="U mapi projekta Managera izradite compose.yaml. Ovaj primjer za razvoj veže PostgreSQL samo na vaše računalo i čuva datoteke u imenovanom volumenu.">U mapi projekta Managera izradite compose.yaml. Ovaj primjer za razvoj veže PostgreSQL samo na vaše računalo i čuva datoteke u imenovanom volumenu.</p>
+              <details class="step-details">
+                <summary data-en="Show Docker Compose setup" data-hr="Prikaži Docker Compose postavke">Prikaži Docker Compose postavke</summary>
+                <p data-en="Save this as compose.yaml:" data-hr="Spremite ovo kao compose.yaml:">Spremite ovo kao compose.yaml:</p>
+                <pre><code>services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dashboard
+      POSTGRES_USER: dashboard_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a value in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:</code></pre>
+                <p data-en="Create a private .env file beside compose.yaml and put a unique random password in it. Never commit it or share it." data-hr="Uz compose.yaml izradite privatnu .env datoteku i u nju stavite jedinstvenu nasumičnu lozinku. Nemojte je spremati u Git ni dijeliti.">Uz compose.yaml izradite privatnu .env datoteku i u nju stavite jedinstvenu nasumičnu lozinku. Nemojte je spremati u Git ni dijeliti.</p>
+                <pre><code>POSTGRES_PASSWORD=replace-with-a-random-password
+
+docker compose up -d
+docker compose ps
+docker compose exec postgres pg_isready -U dashboard_admin -d dashboard</code></pre>
+                <p class="inline-warning" data-en="This initial role has administrator privileges. Keep it local for this exercise and use a restricted role for production applications." data-hr="Ova početna uloga ima administratorske ovlasti. U ovom primjeru držite je lokalno, a za produkcijske aplikacije koristite ograničenu ulogu.">Ova početna uloga ima administratorske ovlasti. U ovom primjeru držite je lokalno, a za produkcijske aplikacije koristite ograničenu ulogu.</p>
+              </details>
+            </div>
+            <figure class="step-visual"><img src="assets/02-docker-postgres.svg" alt="Docker Compose pokreće PostgreSQL i sprema podatke u trajni volumen" data-alt-en="Docker Compose starts PostgreSQL and saves data in a persistent volume" data-alt-hr="Docker Compose pokreće PostgreSQL i sprema podatke u trajni volumen" width="960" height="300" loading="lazy"></figure>
+          </article>
+
+          <article class="guide-step" id="step-install">
+            <div class="step-copy">
+              <div class="step-title"><span>03</span><div><small data-en="APPLICATION" data-hr="APLIKACIJA">APLIKACIJA</small><h3 data-en="Install and configure the manager" data-hr="Instalirajte i podesite Manager">Instalirajte i podesite Manager</h3></div></div>
+              <p data-en="The API is already included in the Next.js application; a separate PostgreSQL REST server is not required. Clone the repository and prepare local settings." data-hr="API je već dio Next.js aplikacije; zaseban PostgreSQL REST poslužitelj nije potreban. Klonirajte repozitorij i pripremite lokalne postavke.">API je već dio Next.js aplikacije; zaseban PostgreSQL REST poslužitelj nije potreban. Klonirajte repozitorij i pripremite lokalne postavke.</p>
+              <details class="step-details">
+                <summary data-en="Show install and environment commands" data-hr="Prikaži naredbe za instalaciju i postavke">Prikaži naredbe za instalaciju i postavke</summary>
+                <pre><code>git clone https://github.com/Mihael-Koic/PostgreSQL-Dashboard.git
+cd PostgreSQL-Dashboard
+npm ci
+cp .env.example .env.local
+# PowerShell: Copy-Item .env.example .env.local</code></pre>
+                <p data-en="Set local form defaults in .env.local. These values prefill the login form; they do not automatically connect the dashboard." data-hr="U .env.local postavite početne vrijednosti obrasca. One popunjavaju prijavu, ali ne povezuju Manager automatski.">U .env.local postavite početne vrijednosti obrasca. One popunjavaju prijavu, ali ne povezuju Manager automatski.</p>
+                <pre><code>PGHOST=localhost
+PGPORT=5432
+PGUSER=dashboard_admin
+PGDATABASE=dashboard
+AUTH_SECRET=use-a-different-long-random-secret</code></pre>
+                <p data-en="Generate a long, unique AUTH_SECRET for production and keep it out of Git. Do not reuse the PostgreSQL password." data-hr="Za produkciju generirajte dugu i jedinstvenu vrijednost AUTH_SECRET te je držite izvan Gita. Nemojte ponovno koristiti lozinku PostgreSQL-a.">Za produkciju generirajte dugu i jedinstvenu vrijednost AUTH_SECRET te je držite izvan Gita. Nemojte ponovno koristiti lozinku PostgreSQL-a.</p>
+                <pre><code>node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"</code></pre>
+              </details>
+            </div>
+            <figure class="step-visual"><img src="assets/03-node-api.svg" alt="Node.js API povezuje nadzornu ploču s PostgreSQL bazom" data-alt-en="Node.js API connects the dashboard to PostgreSQL" data-alt-hr="Node.js API povezuje nadzornu ploču s PostgreSQL bazom" width="960" height="300" loading="lazy"></figure>
+          </article>
+
+          <article class="guide-step" id="step-connect">
+            <div class="step-copy">
+              <div class="step-title"><span>04</span><div><small data-en="CONNECTION" data-hr="POVEZIVANJE">POVEZIVANJE</small><h3 data-en="Connect and verify with SQL" data-hr="Povežite se i provjerite SQL-om">Povežite se i provjerite SQL-om</h3></div></div>
+              <p data-en="Start the app, enter the connection details on the login screen and run a read-only query to confirm the connection." data-hr="Pokrenite aplikaciju, unesite podatke za povezivanje na prijavi i izvršite upit samo za čitanje kako biste potvrdili vezu.">Pokrenite aplikaciju, unesite podatke za povezivanje na prijavi i izvršite upit samo za čitanje kako biste potvrdili vezu.</p>
+              <details class="step-details">
+                <summary data-en="Show connection test" data-hr="Prikaži provjeru veze">Prikaži provjeru veze</summary>
+                <pre><code>npm run dev -- --port 3001</code></pre>
+                <ol><li data-en="Open http://localhost:3001 and enter host localhost, port 5432, database dashboard, user dashboard_admin and the password from your private .env file." data-hr="Otvorite http://localhost:3001 i unesite host localhost, port 5432, bazu dashboard, korisnika dashboard_admin i lozinku iz privatne .env datoteke.">Otvorite http://localhost:3001 i unesite host localhost, port 5432, bazu dashboard, korisnika dashboard_admin i lozinku iz privatne .env datoteke.</li><li data-en="Open SQL Editor and run this read-only test:" data-hr="Otvorite SQL uređivač i izvršite ovu provjeru samo za čitanje:">Otvorite SQL uređivač i izvršite ovu provjeru samo za čitanje:</li></ol>
+                <pre><code>SELECT version(), current_database(), current_user;</code></pre>
+                <p data-en="A successful result shows the PostgreSQL version, database name and connected role. The optional demo works without a database connection." data-hr="Uspješan rezultat prikazuje verziju PostgreSQL-a, naziv baze i povezanu ulogu. Demo možete isprobati i bez povezivanja baze.">Uspješan rezultat prikazuje verziju PostgreSQL-a, naziv baze i povezanu ulogu. Demo možete isprobati i bez povezivanja baze.</p>
+              </details>
+            </div>
+            <figure class="step-visual"><img src="assets/04-dashboard-login.svg" alt="Prijava povezuje Manager s bazom i provjerava vezu SQL upitom" data-alt-en="Sign-in connects the manager to the database and verifies it with SQL" data-alt-hr="Prijava povezuje Manager s bazom i provjerava vezu SQL upitom" width="960" height="300" loading="lazy"></figure>
+          </article>
+
+          <article class="guide-step" id="step-tunnel">
+            <div class="step-copy">
+              <div class="step-title"><span>05</span><div><small data-en="OPTIONAL · REMOTE ACCESS" data-hr="OPCIONALNO · UDALJENI PRISTUP">OPCIONALNO · UDALJENI PRISTUP</small><h3 data-en="Publish the dashboard safely" data-hr="Sigurno objavite nadzornu ploču">Sigurno objavite nadzornu ploču</h3></div></div>
+              <p data-en="For this project, Cloudflare Tunnel is the recommended way to publish the web app while keeping PostgreSQL on your private server. Put Cloudflare Access in front of the dashboard." data-hr="Za ovaj projekt preporučujemo Cloudflare Tunnel za objavu web aplikacije uz PostgreSQL na privatnom poslužitelju. Ispred nadzorne ploče postavite Cloudflare Access.">Za ovaj projekt preporučujemo Cloudflare Tunnel za objavu web aplikacije uz PostgreSQL na privatnom poslužitelju. Ispred nadzorne ploče postavite Cloudflare Access.</p>
+              <details class="step-details">
+                <summary data-en="Show the safe publishing steps" data-hr="Prikaži korake sigurne objave">Prikaži korake sigurne objave</summary>
+                <ol><li data-en="Run the production dashboard on the same server as PostgreSQL, bound to localhost. Set AUTH_SECRET in the server environment." data-hr="Pokrenite produkcijsku nadzornu ploču na istom poslužitelju kao PostgreSQL, vezanu uz localhost. U okruženju poslužitelja postavite AUTH_SECRET.">Pokrenite produkcijsku nadzornu ploču na istom poslužitelju kao PostgreSQL, vezanu uz localhost. U okruženju poslužitelja postavite AUTH_SECRET.</li><li data-en="Create a Cloudflare Tunnel and route a hostname to the dashboard's local web port." data-hr="Izradite Cloudflare Tunnel i usmjerite naziv domene na lokalni web port nadzorne ploče.">Izradite Cloudflare Tunnel i usmjerite naziv domene na lokalni web port nadzorne ploče.</li><li data-en="Require Cloudflare Access identity verification as an extra protection layer. Keep the manager's own login enabled." data-hr="Za dodatnu zaštitu zahtijevajte provjeru identiteta putem Cloudflare Accessa. Ostavite uključenu i prijavu u Manager.">Za dodatnu zaštitu zahtijevajte provjeru identiteta putem Cloudflare Accessa. Ostavite uključenu i prijavu u Manager.</li></ol>
+                <p class="inline-warning" data-en="Never publish port 5432 or point the public tunnel directly at PostgreSQL. Publish only the protected dashboard." data-hr="Nikada nemojte javno objaviti port 5432 niti usmjeriti tunel izravno na PostgreSQL. Objavite samo zaštićenu nadzornu ploču.">Nikada nemojte javno objaviti port 5432 niti usmjeriti tunel izravno na PostgreSQL. Objavite samo zaštićenu nadzornu ploču.</p>
+                <a class="text-link" href="https://developers.cloudflare.com/tunnel/get-started/" target="_blank" rel="noopener noreferrer"><span data-en="Cloudflare Tunnel documentation" data-hr="Cloudflare Tunnel dokumentacija">Cloudflare Tunnel dokumentacija</span><span aria-hidden="true">↗</span></a>
+              </details>
+            </div>
+            <figure class="step-visual"><img src="assets/05-cloudflare-tunnel.svg" alt="Cloudflare Tunnel objavljuje zaštićenu nadzornu ploču dok baza ostaje privatna" data-alt-en="Cloudflare Tunnel publishes the protected dashboard while the database stays private" data-alt-hr="Cloudflare Tunnel objavljuje zaštićenu nadzornu ploču dok baza ostaje privatna" width="960" height="300" loading="lazy"></figure>
+          </article>
+
+          <article class="guide-step guide-step-advanced" id="step-workers">
+            <div class="step-copy">
+              <div class="step-title"><span>06</span><div><small data-en="ADVANCED OPTION" data-hr="NAPREDNA OPCIJA">NAPREDNA OPCIJA</small><h3 data-en="Workers and Hyperdrive are different" data-hr="Workers i Hyperdrive su drugačiji pristup">Workers i Hyperdrive su drugačiji pristup</h3></div></div>
+              <p data-en="Cloudflare Workers with Hyperdrive is not a switch in the manager settings. This project creates database pools from the host, user and password entered at login; a single Hyperdrive binding targets a configured database." data-hr="Cloudflare Workers s Hyperdriveom nije prekidač u postavkama Managera. Ovaj projekt stvara veze prema hostu, korisniku i lozinci unesenima pri prijavi; jedna Hyperdrive veza cilja unaprijed podešenu bazu.">Cloudflare Workers s Hyperdriveom nije prekidač u postavkama Managera. Ovaj projekt stvara veze prema hostu, korisniku i lozinci unesenima pri prijavi; jedna Hyperdrive veza cilja unaprijed podešenu bazu.</p>
+              <details class="step-details">
+                <summary data-en="When to consider this option" data-hr="Kada razmotriti ovu opciju">Kada razmotriti ovu opciju</summary>
+                <p data-en="Choose Workers + Hyperdrive only if you are prepared to adapt and test the database connection layer, deployment adapter, bindings and private-network access. Use the Tunnel path above to publish the current dashboard." data-hr="Workers + Hyperdrive odaberite samo ako ste spremni prilagoditi i testirati sloj za povezivanje s bazom, adapter za objavu, veze i privatni mrežni pristup. Za objavu trenutačnog Managera koristite Tunnel.">Workers + Hyperdrive odaberite samo ako ste spremni prilagoditi i testirati sloj za povezivanje s bazom, adapter za objavu, veze i privatni mrežni pristup. Za objavu trenutačnog Managera koristite Tunnel.</p>
+                <div class="link-row"><a class="text-link" href="https://developers.cloudflare.com/hyperdrive/" target="_blank" rel="noopener noreferrer"><span data-en="Hyperdrive docs" data-hr="Hyperdrive dokumentacija">Hyperdrive dokumentacija</span><span aria-hidden="true">↗</span></a><a class="text-link" href="https://opennext.js.org/cloudflare/get-started" target="_blank" rel="noopener noreferrer"><span data-en="OpenNext Cloudflare guide" data-hr="OpenNext Cloudflare vodič">OpenNext Cloudflare vodič</span><span aria-hidden="true">↗</span></a></div>
+              </details>
+            </div>
+            <figure class="step-visual"><img src="assets/06-workers-hyperdrive.svg" alt="Cloudflare Worker pristupa udaljenoj PostgreSQL bazi putem Hyperdrivea" data-alt-en="A Cloudflare Worker reaches a remote PostgreSQL database through Hyperdrive" data-alt-hr="Cloudflare Worker pristupa udaljenoj PostgreSQL bazi putem Hyperdrivea" width="960" height="300" loading="lazy"></figure>
+          </article>
+
+          <article class="guide-step" id="step-verify">
+            <div class="step-copy">
+              <div class="step-title"><span>07</span><div><small data-en="VERIFY" data-hr="PROVJERA">PROVJERA</small><h3 data-en="Check the whole connection" data-hr="Provjerite cijelu vezu">Provjerite cijelu vezu</h3></div></div>
+              <p data-en="Confirm each layer before changing firewall or database exposure. If something fails, check the server logs and the connection details first." data-hr="Provjerite svaki sloj prije promjene vatrozida ili izlaganja baze. Ako nešto ne radi, prvo provjerite zapisnike poslužitelja i podatke za povezivanje.">Provjerite svaki sloj prije promjene vatrozida ili izlaganja baze. Ako nešto ne radi, prvo provjerite zapisnike poslužitelja i podatke za povezivanje.</p>
+              <details class="step-details">
+                <summary data-en="Show the verification checklist" data-hr="Prikaži kontrolni popis">Prikaži kontrolni popis</summary>
+                <ul class="check-list"><li data-en="Docker reports PostgreSQL as healthy." data-hr="Docker prikazuje PostgreSQL kao ispravan.">Docker prikazuje PostgreSQL kao ispravan.</li><li data-en="Dashboard login shows Connected and the PostgreSQL version." data-hr="Prijava u Manager prikazuje povezano stanje i verziju PostgreSQL-a.">Prijava u Manager prikazuje povezano stanje i verziju PostgreSQL-a.</li><li data-en="SELECT version() succeeds in SQL Editor." data-hr="Upit SELECT version() uspijeva u SQL uređivaču.">Upit SELECT version() uspijeva u SQL uređivaču.</li><li data-en="Port 5432 remains private." data-hr="Port 5432 ostaje privatan.">Port 5432 ostaje privatan.</li></ul>
+                <div class="troubleshooting"><strong data-en="Connection refused?" data-hr="Veza odbijena?">Veza odbijena?</strong><p data-en="Wait for the Docker health check. If the manager runs in Docker too, use the Compose service name (for example postgres), not localhost." data-hr="Pričekajte Docker provjeru zdravlja. Ako i Manager radi u Dockeru, koristite naziv Compose usluge (npr. postgres), a ne localhost.">Pričekajte Docker provjeru zdravlja. Ako i Manager radi u Dockeru, koristite naziv Compose usluge (npr. postgres), a ne localhost.</p></div>
+                <div class="troubleshooting"><strong data-en="Password authentication failed?" data-hr="Neuspješna provjera lozinke?">Neuspješna provjera lozinke?</strong><p data-en="Check the private .env value and the login form. Changing POSTGRES_PASSWORD does not update an already initialized database volume." data-hr="Provjerite vrijednost u privatnoj .env datoteci i obrazac za prijavu. Promjena POSTGRES_PASSWORD ne mijenja lozinku u već inicijaliziranom volumenu baze.">Provjerite vrijednost u privatnoj .env datoteci i obrazac za prijavu. Promjena POSTGRES_PASSWORD ne mijenja lozinku u već inicijaliziranom volumenu baze.</p></div>
+                <p class="inline-warning" data-en="Do not run docker compose down -v to stop the database; the -v option removes its data volume." data-hr="Nemojte koristiti docker compose down -v za zaustavljanje baze; opcija -v briše podatkovni volumen.">Nemojte koristiti docker compose down -v za zaustavljanje baze; opcija -v briše podatkovni volumen.</p>
+              </details>
+            </div>
+            <figure class="step-visual"><img src="assets/07-verify.svg" alt="Terminal provjerava PostgreSQL vezu upitom SELECT version()" data-alt-en="A terminal verifies the PostgreSQL connection with SELECT version()" data-alt-hr="Terminal provjerava PostgreSQL vezu upitom SELECT version()" width="960" height="300" loading="lazy"></figure>
+          </article>
+        </div>
+      </section>
+
+      <section class="faq-section">
+        <div class="container faq-layout">
+          <div class="section-heading">
+            <p class="section-kicker" data-en="CLEAR EXPECTATIONS" data-hr="JASNA OČEKIVANJA">JASNA OČEKIVANJA</p>
+            <h2><span data-en="A few things" data-hr="Nekoliko stvari">Nekoliko stvari</span><br><em data-en="worth knowing." data-hr="koje vrijedi znati.">koje vrijedi znati.</em></h2>
+          </div>
+          <div class="faq-list">
+            <details><summary data-en="Does this website host my dashboard or database?" data-hr="Hosta li ova stranica moju nadzornu ploču ili bazu?">Hosta li ova stranica moju nadzornu ploču ili bazu?</summary><p data-en="No. This is a static project and documentation website. Download the manager from GitHub and run it on infrastructure that can securely reach your PostgreSQL server." data-hr="Ne. Ovo je statična projektna stranica i dokumentacija. Preuzmite Manager s GitHuba i pokrenite ga na infrastrukturi koja može sigurno pristupiti vašem PostgreSQL poslužitelju.">Ne. Ovo je statična projektna stranica i dokumentacija. Preuzmite Manager s GitHuba i pokrenite ga na infrastrukturi koja može sigurno pristupiti vašem PostgreSQL poslužitelju.</p></details>
+            <details><summary data-en="Do I need Docker to use PostgreSQL Manager?" data-hr="Trebam li Docker za PostgreSQL Manager?">Trebam li Docker za PostgreSQL Manager?</summary><p data-en="No. Docker is an optional, convenient way to run a local PostgreSQL server for learning. The manager can connect to an existing PostgreSQL server that its host can reach." data-hr="Ne. Docker je praktičan, ali opcionalan način pokretanja lokalnog PostgreSQL poslužitelja za učenje. Manager se može povezati s postojećim PostgreSQL poslužiteljem kojem njegovo računalo može pristupiti.">Ne. Docker je praktičan, ali opcionalan način pokretanja lokalnog PostgreSQL poslužitelja za učenje. Manager se može povezati s postojećim PostgreSQL poslužiteljem kojem njegovo računalo može pristupiti.</p></details>
+            <details><summary data-en="Can I open port 5432 to the internet?" data-hr="Mogu li otvoriti port 5432 prema internetu?">Mogu li otvoriti port 5432 prema internetu?</summary><p data-en="Do not expose PostgreSQL directly to the public internet. Keep it on a private network and publish only the dashboard through a protected HTTPS route." data-hr="Nemojte izravno izlagati PostgreSQL javnom internetu. Držite ga na privatnoj mreži i objavite samo nadzornu ploču putem zaštićene HTTPS veze.">Nemojte izravno izlagati PostgreSQL javnom internetu. Držite ga na privatnoj mreži i objavite samo nadzornu ploču putem zaštićene HTTPS veze.</p></details>
+            <details><summary data-en="What do I need for database backups?" data-hr="Što mi treba za sigurnosne kopije baze?">Što mi treba za sigurnosne kopije baze?</summary><p data-en="Install compatible pg_dump and psql client tools on the machine running the manager. Store backups on persistent, protected storage and test restoring them." data-hr="Na računalo koje pokreće Manager instalirajte kompatibilne alate pg_dump i psql. Sigurnosne kopije čuvajte na trajnoj, zaštićenoj pohrani i testirajte vraćanje.">Na računalo koje pokreće Manager instalirajte kompatibilne alate pg_dump i psql. Sigurnosne kopije čuvajte na trajnoj, zaštićenoj pohrani i testirajte vraćanje.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="final-cta container">
+        <div class="cta-orbit" aria-hidden="true"></div>
+        <p class="section-kicker" data-en="OPEN SOURCE. YOURS TO MAKE YOUR OWN." data-hr="OTVOREN KOD. PRILAGODITE GA SEBI.">OTVOREN KOD. PRILAGODITE GA SEBI.</p>
+        <h2><span data-en="Ready to meet" data-hr="Upoznajte">Upoznajte</span><br><em data-en="your PostgreSQL?" data-hr="svoj PostgreSQL.">svoj PostgreSQL.</em></h2>
+        <p data-en="Download the source, make it yours, and run it where your data lives." data-hr="Preuzmite izvorni kod, prilagodite ga i pokrenite ondje gdje se nalaze vaši podaci.">Preuzmite izvorni kod, prilagodite ga i pokrenite ondje gdje se nalaze vaši podaci.</p>
+        <a class="button button-primary" href="https://github.com/Mihael-Koic/PostgreSQL-Dashboard" target="_blank" rel="noopener noreferrer"><span data-en="View PostgreSQL Manager on GitHub" data-hr="Otvori PostgreSQL Manager na GitHubu">Otvori PostgreSQL Manager na GitHubu</span><span aria-hidden="true">↗</span></a>
+        <div class="cta-meta"><span data-en="MIT License" data-hr="MIT licenca">MIT licenca</span><i></i><a href="https://github.com/Mihael-Koic/PostgreSQL-Dashboard/issues" target="_blank" rel="noopener noreferrer" data-en="Questions or ideas? Open an issue" data-hr="Pitanja ili ideje? Otvorite prijavu">Pitanja ili ideje? Otvorite prijavu</a></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-row">
+        <a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><ellipse cx="16" cy="8" rx="10" ry="4" stroke="currentColor" stroke-width="2"/><path d="M6 8v15c0 2.2 4.5 4 10 4s10-1.8 10-4V8M6 15.5c0 2.2 4.5 4 10 4s10-1.8 10-4" stroke="currentColor" stroke-width="2"/></svg></span><span class="brand-name">PostgreSQL <strong>Manager</strong></span></a>
+        <p data-en="A community-built tool for people who run PostgreSQL." data-hr="Alat zajednice za sve koji koriste PostgreSQL.">Alat zajednice za sve koji koriste PostgreSQL.</p>
+        <div><a href="https://github.com/Mihael-Koic/PostgreSQL-Dashboard" target="_blank" rel="noopener noreferrer" data-en="Source on GitHub" data-hr="Izvorni kod na GitHubu">Izvorni kod na GitHubu</a><span>·</span><a href="https://github.com/Mihael-Koic/PostgreSQL-Dashboard/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-en="MIT License" data-hr="MIT licenca">MIT licenca</a></div>
+      </div>
+    </footer>
+  </body>
+</html>

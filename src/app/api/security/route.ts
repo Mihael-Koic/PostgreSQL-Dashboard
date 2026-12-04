@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { errorMessage } from "@/lib/pg-utils";
+import { evaluateSecurityChecks } from "@/lib/security-checklist";
 
 type HbaRule = {
   rule_number: number | null;
@@ -17,6 +18,7 @@ export async function GET() {
     const [
       settingsResult,
       sslResult,
+      currentRoleResult,
       activityResult,
       rolesResult,
       tablesResult,
@@ -47,6 +49,15 @@ export async function GET() {
       `),
       pool.query(`
         SELECT
+          rolsuper AS superuser,
+          rolcreaterole AS create_role,
+          rolcreatedb AS create_database,
+          rolbypassrls AS bypass_rls
+        FROM pg_roles
+        WHERE rolname = current_user
+      `),
+      pool.query(`
+        SELECT
           COUNT(*)::int AS total,
           COUNT(*) FILTER (WHERE state = 'active')::int AS active,
           COUNT(*) FILTER (WHERE state = 'idle')::int AS idle,
@@ -64,7 +75,13 @@ export async function GET() {
         FROM pg_roles
         WHERE rolname NOT LIKE 'pg\\_%'
       `),
-      pool.query(`
+      pool.query<{
+        schema: string;
+        name: string;
+        rls_enabled: boolean;
+        force_rls: boolean;
+        policies: number;
+      }>(`
         SELECT
           n.nspname AS schema,
           c.relname AS name,
@@ -77,8 +94,8 @@ export async function GET() {
           ) AS policies
         FROM pg_class c
         JOIN pg_namespace n ON n.oid = c.relnamespace
-        WHERE c.relkind = 'r'
-          AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+        WHERE c.relkind IN ('r', 'p')
+          AND n.nspname NOT IN ('pg_catalog', 'information_schema', 'pgm_auth', 'auth', 'storage', 'vault')
           AND n.nspname NOT LIKE 'pg\\_toast%'
         ORDER BY c.relrowsecurity ASC, n.nspname, c.relname
       `),
@@ -116,11 +133,32 @@ export async function GET() {
 
     const settings = settingsResult.rows[0] ?? {};
     const ssl = sslResult.rows[0] ?? {};
+    const role = currentRoleResult.rows[0] ?? {
+      superuser: true,
+      create_role: true,
+      create_database: true,
+      bypass_rls: true,
+    };
 
     const tables = tablesResult.rows.map((table) => ({
       ...table,
       policies: Number(table.policies),
     }));
+    const corsOrigin = process.env.CORS_ORIGIN?.trim() || "*";
+    const securityChecks = evaluateSecurityChecks({
+      connectionSsl: Boolean(ssl.ssl),
+      passwordEncryption: settings.password_encryption ?? null,
+      currentRole: {
+        superuser: Boolean(role.superuser),
+        createRole: Boolean(role.create_role),
+        createDatabase: Boolean(role.create_database),
+        bypassRls: Boolean(role.bypass_rls),
+      },
+      hbaRules,
+      hbaReadable: !hbaError,
+      tables,
+      corsOrigin,
+    });
 
     return NextResponse.json({
       success: true,
@@ -160,6 +198,8 @@ export async function GET() {
       tables,
       hbaRules,
       hbaError,
+      securityChecks,
+      app: { corsOrigin },
       extensions: extensionsResult.rows,
     });
   } catch (error) {

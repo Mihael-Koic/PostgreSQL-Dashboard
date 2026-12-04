@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Database,
@@ -38,9 +39,37 @@ export function LoginFooter() {
   return <>{t("Self-hosted · Your data stays on your server")}</>;
 }
 
+export function LoginLanguageToggle() {
+  const { locale, setLocale, t } = useI18n();
+  const nextLocale = locale === "en" ? "hr" : "en";
+
+  return (
+    <button
+      type="button"
+      onClick={() => setLocale(nextLocale)}
+      aria-label={t(locale === "en" ? "Switch to Croatian" : "Switch to English")}
+      className="rounded px-1.5 py-1 text-[11px] font-medium text-[var(--muted)] transition hover:text-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+    >
+      {nextLocale.toUpperCase()}
+    </button>
+  );
+}
+
+export function LoginSetupGuideLink() {
+  const { t } = useI18n();
+  return (
+    <Link
+      href="/setup-guide"
+      className="font-medium text-[var(--accent)] underline decoration-[var(--accent)]/40 underline-offset-4 hover:decoration-[var(--accent)]"
+    >
+      {t("New to PostgreSQL? Follow the setup guide.")}
+    </Link>
+  );
+}
+
 export function DemoButton() {
   const router = useRouter();
-  const { locale, setLocale, t } = useI18n();
+  const { t } = useI18n();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -66,31 +95,26 @@ export function DemoButton() {
   }
 
   return (
-    <div className="mt-1">
+    <div className="mt-4 border-t border-[var(--border)] pt-4">
+      <p className="text-center text-xs font-medium text-[var(--text-2)]">
+        {t("Want to explore before connecting?")}
+      </p>
       <button
         type="button"
         onClick={startDemo}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 rounded-md border border-[var(--accent)]/25 bg-[var(--panel)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--accent)] transition hover:border-[var(--accent)]/50 hover:bg-[var(--accent)]/10 disabled:opacity-60"
+        className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--text-2)] transition hover:border-[var(--accent)]/50 hover:text-[var(--accent)] disabled:opacity-60"
       >
         {loading ? (
-          <Loader2 size={12} className="animate-spin" />
+          <Loader2 size={15} className="animate-spin" />
         ) : (
-          <FlaskConical size={12} />
+          <FlaskConical size={15} />
         )}
         {loading ? t("Starting demo...") : t("Try demo")}
       </button>
-      <span className="ml-2 text-[10px] text-[var(--muted-3)]">
+      <p className="mt-2 text-center text-[11px] text-[var(--muted-3)]">
         {t("Interactive sample data")}
-      </span>
-      <button
-        type="button"
-        onClick={() => setLocale(locale === "en" ? "hr" : "en")}
-        aria-label={t("Language")}
-        className="ml-2 rounded-md border border-[var(--border)] px-2 py-1 text-[10px] font-semibold text-[var(--muted)]"
-      >
-        {locale.toUpperCase()}
-      </button>
+      </p>
       {error && (
         <p role="alert" className="mt-1 text-[11px] text-red-400">
           {error}
@@ -261,6 +285,8 @@ export default function LoginForm({ defaults }: Props) {
           t("Connect to database")
         )}
       </button>
+
+      <DemoButton />
 
       <p className="text-center text-[11px] leading-relaxed text-[var(--muted-3)]">
         {t("Your credentials are encrypted in an HTTP-only session cookie and used only to connect to your PostgreSQL server. They are never stored in the browser.")}

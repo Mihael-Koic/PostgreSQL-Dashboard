@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Code2, Copy, Database, FileDown, Globe, HardDrive, KeyRound, Monitor, Network, ShieldCheck, Smartphone, Table2, Terminal } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Check, Code2, Copy, Database, FileDown, Globe, HardDrive, KeyRound, Monitor, Network, Search, ShieldCheck, Smartphone, Table2, Terminal } from "lucide-react";
 import AppShell from "@/components/app-shell";
 import { Badge, PageHeader, Panel, PanelHeader } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 
 type Endpoint = { method: "GET" | "POST" | "PATCH" | "DELETE"; path: string; description: string; request?: string; response?: string; notes?: string };
-type Platform = "ios" | "android" | "react" | "web";
+type Platform = "ios" | "android" | "flutter" | "react" | "web";
 
 const methodStyles: Record<Endpoint["method"], string> = {
   GET: "border-[var(--border)] bg-[var(--accent-muted)] text-[var(--accent)]",
@@ -73,6 +73,7 @@ const endpointGroups: { title: string; icon: typeof Network; endpoints: Endpoint
 const platforms: { id: Platform; name: string; icon: typeof Code2; hint: string }[] = [
   { id: "ios", name: "iOS", icon: Smartphone, hint: "Swift + URLSession. Keep the token in Keychain." },
   { id: "android", name: "Android", icon: Smartphone, hint: "Kotlin + OkHttp. Keep the token in encrypted storage." },
+  { id: "flutter", name: "Flutter", icon: Smartphone, hint: "Dart + http. Keep the token in platform-secure storage." },
   { id: "react", name: "React", icon: Code2, hint: "React component. Configure CORS_ORIGIN." },
   { id: "web", name: "Web", icon: Monitor, hint: "Plain HTML + JavaScript. No extra package." },
 ];
@@ -176,6 +177,59 @@ class DashboardApi(private val baseUrl: String) {
 
 // Gradle: implementation("com.squareup.okhttp3:okhttp:4.12.0")
 // Gradle: implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")` },
+  flutter: { title: "Flutter / Dart", language: "Dart", code: `import 'dart:convert';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+
+const api = 'https://your-server.example.com';
+const secureStorage = FlutterSecureStorage();
+
+Future<String> login({
+  required String host,
+  required String database,
+  required String user,
+  required String password,
+}) async {
+  final response = await http.post(
+    Uri.parse('$api/api/auth/login'),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode({
+      'host': host,
+      'port': 5432,
+      'database': database,
+      'user': user,
+      'password': password,
+      'ssl': 'require',
+    }),
+  );
+  final result = jsonDecode(response.body) as Map<String, dynamic>;
+  if (response.statusCode < 200 || response.statusCode >= 300) {
+    throw Exception(result['error'] ?? 'Login failed');
+  }
+  final token = result['token'] as String;
+  await secureStorage.write(key: 'pgm_session', value: token);
+  return token;
+}
+
+Future<List<dynamic>> loadTables(String token, String database) async {
+  final uri = Uri.parse('$api/api/tables').replace(
+    queryParameters: {'database': database},
+  );
+  final response = await http.get(
+    uri,
+    headers: {'Authorization': 'Bearer $token'},
+  );
+  final result = jsonDecode(response.body) as Map<String, dynamic>;
+  if (response.statusCode < 200 || response.statusCode >= 300) {
+    throw Exception(result['error'] ?? 'Could not load tables');
+  }
+  return result['tables'] as List<dynamic>;
+}
+
+// pubspec.yaml:
+// http: ^1.2.0
+// flutter_secure_storage: ^9.2.0
+// Only connect using a dedicated, least-privileged PostgreSQL role over HTTPS.` },
   react: { title: "React", language: "TSX", code: `import { useCallback, useEffect, useState } from "react";
 
 const API = "https://your-server.example.com";
@@ -294,9 +348,26 @@ export default function ApiDocsPage() {
   const { t } = useI18n();
   const [activePlatform, setActivePlatform] = useState<Platform>("ios");
   const [copied, setCopied] = useState("");
+  const [endpointSearch, setEndpointSearch] = useState("");
   const baseUrl = typeof window === "undefined" ? "http://localhost:3001" : window.location.origin;
   const activeSample = samples[activePlatform];
   const activeHint = platforms.find((platform) => platform.id === activePlatform)?.hint ?? "";
+  const visibleEndpointGroups = useMemo(() => {
+    const query = endpointSearch.trim().toLocaleLowerCase();
+    if (!query) return endpointGroups;
+
+    return endpointGroups
+      .map((group) => ({
+        ...group,
+        endpoints: group.endpoints.filter((endpoint) =>
+          [group.title, endpoint.method, endpoint.path, t(endpoint.description), endpoint.notes ? t(endpoint.notes) : ""]
+            .join(" ")
+            .toLocaleLowerCase()
+            .includes(query),
+        ),
+      }))
+      .filter((group) => group.endpoints.length > 0);
+  }, [endpointSearch, t]);
 
   async function copy(id: string, code: string) {
     try {
@@ -323,7 +394,7 @@ export default function ApiDocsPage() {
 
         <section className="mb-8">
           <div className="mb-4"><h2 className="text-lg font-semibold text-[var(--fg-strong)]">{t("Connect your applications")}</h2><p className="mt-1 text-xs text-[var(--muted)]">{t("Working samples for iOS, Android, React and plain web.")} {t(activeHint)}</p></div>
-          <div className="mb-4 flex flex-wrap gap-2 border-b border-[var(--border)] pb-3">{platforms.map((platform) => { const Icon = platform.icon; return <button key={platform.id} onClick={() => setActivePlatform(platform.id)} className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${activePlatform === platform.id ? "bg-[var(--accent-muted)] text-[var(--accent)]" : "text-[var(--muted)] hover:bg-[var(--hover)]"}`}><Icon size={14} />{platform.name}</button>; })}</div>
+          <div role="tablist" aria-label={t("Choose your app platform")} className="mb-4 flex flex-wrap gap-2 border-b border-[var(--border)] pb-3">{platforms.map((platform) => { const Icon = platform.icon; return <button key={platform.id} type="button" role="tab" aria-selected={activePlatform === platform.id} onClick={() => setActivePlatform(platform.id)} className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${activePlatform === platform.id ? "bg-[var(--accent-muted)] text-[var(--accent)]" : "text-[var(--muted)] hover:bg-[var(--hover)]"}`}><Icon size={14} />{platform.name}</button>; })}</div>
           <Panel>
             <PanelHeader title={activeSample.title} description={activeSample.language} actions={<button onClick={() => copy(activePlatform, activeSample.code)} className="flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-[11px] text-[var(--text-2)] hover:bg-[var(--hover)]">{copied === activePlatform ? <Check size={12} /> : <Copy size={12} />}{t("Copy code")}</button>} />
             <pre className="code-block max-h-[560px] rounded-none border-0">{activeSample.code}</pre>
@@ -332,8 +403,24 @@ export default function ApiDocsPage() {
 
         <div className="mb-5 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 text-[11px] leading-relaxed text-[var(--muted)]"><strong className="text-[var(--text-2)]">CORS:</strong> {t("Native iOS/Android apps do not need CORS; browser apps should set")} <code>CORS_ORIGIN</code> {t("to their origin. Browser-held administrator tokens are powerful—use a restricted read-only role or a server-side proxy for production.")} <strong className="text-[var(--text-2)]">{t("Token lifetime.")}</strong> {t("Tokens expire after 12 hours.")}</div>
 
-        <div className="space-y-5">
-          {endpointGroups.map((group) => { const Icon = group.icon; return (
+        <section className="space-y-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-[var(--fg-strong)]">{t("API endpoints")}</h2>
+              <p className="mt-1 text-xs text-[var(--muted)]">{t("Browse endpoints by feature or search by method, route and description.")}</p>
+            </div>
+            <label className="relative block w-full sm:max-w-sm">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+              <input
+                value={endpointSearch}
+                onChange={(event) => setEndpointSearch(event.target.value)}
+                placeholder={t("Search endpoints")}
+                aria-label={t("Search endpoints")}
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--panel)] py-2.5 pl-9 pr-3 text-xs text-[var(--fg-strong)] outline-none focus:border-[var(--accent)]"
+              />
+            </label>
+          </div>
+          {visibleEndpointGroups.map((group) => { const Icon = group.icon; return (
             <Panel key={group.title}>
               <PanelHeader title={t(group.title)} description={t("{count} {endpoints}", { count: group.endpoints.length, endpoints: group.endpoints.length === 1 ? t("endpoint") : t("endpoints") })} actions={<Icon size={17} className="text-[var(--muted)]" />} />
               <div className="divide-y divide-[var(--border)]">
@@ -341,7 +428,12 @@ export default function ApiDocsPage() {
               </div>
             </Panel>
           ); })}
-        </div>
+          {visibleEndpointGroups.length === 0 && (
+            <Panel>
+              <div className="p-8 text-center text-xs text-[var(--muted)]">{t("No API endpoints match this search.")}</div>
+            </Panel>
+          )}
+        </section>
       </div>
     </AppShell>
   );

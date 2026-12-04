@@ -7,6 +7,7 @@ import {
   type DemoPolicy,
   type DemoTable,
 } from "@/lib/demo-store";
+import { evaluateSecurityChecks } from "@/lib/security-checklist";
 
 const errorResponse = (error: string, status = 400) =>
   NextResponse.json({ success: false, error }, { status });
@@ -632,7 +633,28 @@ function handleDashboard(state: ReturnType<typeof getDemoState>) {
       version: "PostgreSQL 16.4",
       maxConnections: 100,
       startedAt: "2025-02-20T08:00:00.000Z",
+      serverTime: new Date().toISOString(),
       uptimeSeconds: 188400,
+    },
+    runtime: {
+      application: {
+        cpuPercent: 1.8,
+        rssBytes: 146800640,
+        heapUsedBytes: 75497472,
+        heapTotalBytes: 100663296,
+        externalBytes: 4194304,
+        uptimeSeconds: 86400,
+        nodeVersion: "v22.0.0",
+        platform: "linux",
+        architecture: "x64",
+      },
+      host: {
+        cpuCount: 8,
+        totalMemoryBytes: 17179869184,
+        freeMemoryBytes: 8589934592,
+        uptimeSeconds: 604800,
+        operatingSystem: "Linux 6.8.0",
+      },
     },
     largestTables: state.tables
       .map((table, index) => {
@@ -671,6 +693,27 @@ function handleHealth() {
 }
 
 function handleSecurity(state: ReturnType<typeof getDemoState>) {
+  const hbaRules = [
+    { rule_number: 1, type: "local", database: ["all"], user_name: ["all"], address: null, auth_method: "scram-sha-256", error: null },
+    { rule_number: 2, type: "host", database: ["all"], user_name: ["all"], address: "127.0.0.1/32", auth_method: "scram-sha-256", error: null },
+  ];
+  const tables = state.tables.map((table) => ({
+    schema: table.schema,
+    name: table.name,
+    rls_enabled: table.rlsEnabled,
+    force_rls: table.forceRls,
+    policies: table.policies.length,
+  }));
+  const securityChecks = evaluateSecurityChecks({
+    connectionSsl: true,
+    passwordEncryption: "scram-sha-256",
+    currentRole: { superuser: false, createRole: false, createDatabase: false, bypassRls: false },
+    hbaRules,
+    hbaReadable: true,
+    tables,
+    corsOrigin: "https://demo.example.com",
+  });
+
   return NextResponse.json({
     success: true,
     settings: {
@@ -696,18 +739,11 @@ function handleSecurity(state: ReturnType<typeof getDemoState>) {
       create_db: state.roles.filter((role) => role.create_db).length,
       bypass_rls: state.roles.filter((role) => role.bypass_rls).length,
     },
-    tables: state.tables.map((table) => ({
-      schema: table.schema,
-      name: table.name,
-      rls_enabled: table.rlsEnabled,
-      force_rls: table.forceRls,
-      policies: table.policies.length,
-    })),
-    hbaRules: [
-      { rule_number: 1, type: "local", database: ["all"], user_name: ["all"], address: null, auth_method: "scram-sha-256", error: null },
-      { rule_number: 2, type: "host", database: ["all"], user_name: ["all"], address: "127.0.0.1/32", auth_method: "scram-sha-256", error: null },
-    ],
+    tables,
+    hbaRules,
     hbaError: null,
+    securityChecks,
+    app: { corsOrigin: "https://demo.example.com" },
     extensions: [{ name: "plpgsql", version: "1.0" }],
   });
 }
@@ -895,7 +931,23 @@ async function handleLogs(request: NextRequest, state: ReturnType<typeof getDemo
       { pid: 4812, user_name: "demo_user", database_name: "postgres", state: "active", query: "SELECT * FROM public.products", duration_seconds: 1, wait_event: null, blocked_by: [], is_long_running: false },
       { pid: 4814, user_name: "app_readonly", database_name: "postgres", state: "active", query: "SELECT count(*) FROM public.orders", duration_seconds: 0, wait_event: null, blocked_by: [], is_long_running: false },
     ],
-    stats: { active_connections: 2, max_connections: 100, deadlocks: 0, temp_bytes: "0 bytes", blks_read: "1524", blks_hit: "18820" },
+    stats: {
+      active_connections: 2,
+      max_connections: 100,
+      deadlocks: 0,
+      temp_bytes: "0 bytes",
+      blks_read: "1524",
+      blks_hit: "18820",
+      cache_hit_percent: 92.5,
+      database_size: "18 MB",
+      stats_reset: "2025-02-20T08:00:00.000Z",
+      server_version: "16.4",
+      server_started_at: "2025-02-20T08:00:00.000Z",
+    },
+    runtime: {
+      application: { cpuPercent: 1.8, rssBytes: 146800640, heapUsedBytes: 75497472 },
+      host: { totalMemoryBytes: 17179869184, freeMemoryBytes: 8589934592, operatingSystem: "Linux 6.8.0" },
+    },
     fetchedAt: new Date().toISOString(),
   });
 }

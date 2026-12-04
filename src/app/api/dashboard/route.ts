@@ -1,6 +1,7 @@
 
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
+import { getRuntimeMetrics } from "@/lib/runtime-metrics";
 
 export async function GET() {
   try {
@@ -10,6 +11,7 @@ export async function GET() {
       tablesResult,
       serverResult,
       largestTablesResult,
+      runtimeMetrics,
     ] = await Promise.all([
       // Broj baza i ukupna veličina
       pool.query(`
@@ -69,6 +71,7 @@ export async function GET() {
         ) DESC
         LIMIT 5;
       `),
+      getRuntimeMetrics(),
     ]);
 
     const server = serverResult.rows[0];
@@ -98,9 +101,11 @@ export async function GET() {
         version: server.version,
         maxConnections: server.max_connections,
         startedAt: server.started_at,
+        serverTime: server.server_time,
         uptimeSeconds,
       },
 
+      runtime: runtimeMetrics,
       largestTables: largestTablesResult.rows,
     });
   } catch (error) {

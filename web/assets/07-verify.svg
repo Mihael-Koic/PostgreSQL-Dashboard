@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" fill="none">
+  <rect x="1" y="1" width="958" height="298" rx="22" fill="#101216" stroke="#292d35"/>
+  <rect x="177" y="48" width="606" height="204" rx="18" fill="#171a20" stroke="#414752"/>
+  <path d="M177 86h606" stroke="#343943"/>
+  <circle cx="200" cy="67" r="5" fill="#ef4444"/><circle cx="218" cy="67" r="5" fill="#f59e0b"/><circle cx="236" cy="67" r="5" fill="#22c55e"/>
+  <text x="222" y="119" fill="#a3aab5" font-family="ui-monospace,monospace" font-size="14">postgres=&gt;</text>
+  <text x="326" y="119" fill="#f3f4f6" font-family="ui-monospace,monospace" font-size="14">SELECT version();</text>
+  <text x="222" y="153" fill="#a3aab5" font-family="ui-monospace,monospace" font-size="12">PostgreSQL 17.x</text>
+  <path d="m222 188 10 10 21-24" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="273" y="196" fill="#86efac" font-family="system-ui,sans-serif" font-size="15" font-weight="600">CONNECTION VERIFIED</text>
+  <circle cx="736" cy="192" r="23" fill="#102219" stroke="#22c55e"/>
+  <path d="m725 192 7 7 15-16" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

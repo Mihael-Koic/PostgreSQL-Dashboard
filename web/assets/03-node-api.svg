@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" fill="none">
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1 7 4 1 7" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <rect x="1" y="1" width="958" height="298" rx="22" fill="#101216" stroke="#292d35"/>
+  <rect x="55" y="74" width="220" height="150" rx="17" fill="#171a20" stroke="#343943"/>
+  <path d="M99 117h132v75H99z" fill="#111318" stroke="#647080" stroke-width="2"/>
+  <path d="M143 207h44m-22-15v15" stroke="#647080" stroke-width="3" stroke-linecap="round"/>
+  <path d="M125 144h79m-79 16h52" stroke="#86909c" stroke-width="4" stroke-linecap="round"/>
+  <text x="165" y="218" fill="#f3f4f6" font-family="system-ui,sans-serif" font-size="15" font-weight="600" text-anchor="middle">DASHBOARD</text>
+  <path d="M275 150h107" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="385" y="74" width="200" height="150" rx="17" fill="#171a20" stroke="#f59e0b"/>
+  <rect x="435" y="105" width="99" height="74" rx="11" fill="#241b12" stroke="#c77d12"/>
+  <path d="M460 132a13 13 0 1 1 25 0v9m-31 0h37v25h-37z" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/>
+  <text x="485" y="218" fill="#f3f4f6" font-family="system-ui,sans-serif" font-size="15" font-weight="600" text-anchor="middle">NODE.JS API</text>
+  <path d="M585 150h102" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="690" y="74" width="216" height="150" rx="17" fill="#171a20" stroke="#343943"/>
+  <ellipse cx="798" cy="117" rx="40" ry="14" fill="#1e252a" stroke="#60a5fa" stroke-width="2"/>
+  <path d="M758 117v43c0 9 18 16 40 16s40-7 40-16v-43m-80 20c0 9 18 16 40 16s40-7 40-16" stroke="#60a5fa" stroke-width="2"/>
+  <text x="798" y="218" fill="#f3f4f6" font-family="system-ui,sans-serif" font-size="15" font-weight="600" text-anchor="middle">POSTGRESQL</text>
+  <text x="328" y="133" fill="#a3aab5" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">SESSION</text>
+  <text x="637" y="133" fill="#a3aab5" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">PRIVATE CONNECTION</text>
+</svg>

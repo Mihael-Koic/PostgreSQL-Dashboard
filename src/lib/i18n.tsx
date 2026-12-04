@@ -658,6 +658,10 @@ const hr: Record<string, string> = {
   "Could not start the demo.": "Nije moguće pokrenuti demo.",
   "Starting demo...": "Pokretanje demo načina...",
   "Try demo": "Isprobaj demo",
+  "Want to explore before connecting?":
+    "Želite li isprobati prije povezivanja?",
+  "Switch to Croatian": "Prebaci na hrvatski",
+  "Switch to English": "Prebaci na engleski",
   "Login failed.": "Prijava nije uspjela.",
   "localhost or db.example.com": "localhost ili db.example.com",
   "Hide password": "Sakrij lozinku",
@@ -1197,6 +1201,347 @@ const hr: Record<string, string> = {
   "Use SSL": "Koristi SSL",
   "Connection is encrypted when the server supports it.":
     "Veza je enkriptirana kada je poslužitelj podržava.",
+
+  // Security guidance and persistent status
+  "Database security needs attention": "Sigurnost baze zahtijeva pažnju",
+  "Security checks could not be verified.": "Nije moguće provjeriti sigurnosne postavke.",
+  "{count} security checks need attention.": "Potrebno je riješiti još sigurnosnih provjera: {count}.",
+  "Review security steps": "Pregledaj sigurnosne korake",
+  "Security guide": "Sigurnosni vodič",
+  "Security checklist": "Sigurnosni kontrolni popis",
+  "{count} automated checks need attention. This warning stays visible until they pass.":
+    "Potrebno je riješiti automatske provjere: {count}. Ovo upozorenje ostaje prikazano dok ne prođu.",
+  "All automated checks pass. Review the infrastructure guidance before exposing this server.":
+    "Sve automatske provjere prolaze. Pregledajte upute za infrastrukturu prije javnog izlaganja poslužitelja.",
+  "Checks passed": "Provjere su prošle",
+  Passed: "Prošlo",
+  "Encrypt the PostgreSQL connection": "Šifrirajte PostgreSQL vezu",
+  "Configure PostgreSQL TLS certificates and connect using SSL. Encryption alone does not verify a certificate unless the client trusts its issuer.":
+    "Postavite TLS certifikate PostgreSQL-a i povežite se SSL-om. Samo šifriranje ne provjerava certifikat ako klijent ne vjeruje njegovu izdavatelju.",
+  "Use SCRAM password encryption": "Koristite SCRAM šifriranje lozinki",
+  "Set password_encryption to scram-sha-256 in postgresql.conf, reload PostgreSQL, and reset existing role passwords.":
+    "U postgresql.conf postavite password_encryption na scram-sha-256, ponovno učitajte PostgreSQL i promijenite postojeće lozinke uloga.",
+  "Use a least-privileged dashboard role": "Koristite ulogu nadzorne ploče s najmanjim ovlastima",
+  "Create a dedicated login role with only the permissions the dashboard needs; avoid superuser, CREATEDB, CREATEROLE and BYPASSRLS.":
+    "Stvorite posebnu prijavnu ulogu samo s ovlastima potrebnima nadzornoj ploči; izbjegavajte superuser, CREATEDB, CREATEROLE i BYPASSRLS.",
+  "Review pg_hba.conf authentication": "Pregledajte autentifikaciju u pg_hba.conf",
+  "Remove trust and legacy md5 rules, prefer scram-sha-256, restrict client addresses, then reload PostgreSQL.":
+    "Uklonite pravila trust i zastarjela md5 pravila, prednost dajte scram-sha-256, ograničite adrese klijenata i ponovno učitajte PostgreSQL.",
+  "Protect application tables with RLS": "Zaštitite aplikacijske tablice RLS-om",
+  "Enable RLS and write least-privilege policies for each exposed table. Test access as the application role, not as a superuser.":
+    "Uključite RLS i definirajte pravila s najmanjim ovlastima za svaku izloženu tablicu. Testirajte pristup kao aplikacijska uloga, a ne kao superuser.",
+  "Restrict browser API origins": "Ograničite izvore pregledničkog API-ja",
+  "Browser API origin": "Izvor pregledničkog API-ja",
+  "Set CORS_ORIGIN in the dashboard server's .env.local to the exact HTTPS origin of your app; do not use * in production.":
+    "U .env.local datoteci poslužitelja nadzorne ploče postavite CORS_ORIGIN na točan HTTPS izvor aplikacije; u produkciji nemojte koristiti *.",
+  "These checks are a baseline, not a guarantee. Review network exposure, storage encryption, backup isolation and policy behavior yourself.":
+    "Ove provjere predstavljaju osnovu, a ne jamstvo sigurnosti. Sami provjerite mrežnu izloženost, šifriranje pohrane, odvojenost sigurnosnih kopija i ponašanje pravila.",
+  "How to secure the database": "Kako zaštititi bazu podataka",
+  "The dashboard checks settings it can inspect. Infrastructure and policy correctness still need an administrator's review.":
+    "Nadzorna ploča provjerava postavke koje može pregledati. Administrator i dalje mora provjeriti infrastrukturu i ispravnost pravila.",
+  "Network and encryption": "Mreža i šifriranje",
+  "Keep PostgreSQL on a private network, allow connections only from trusted application hosts, use TLS with a trusted certificate, and encrypt the host or volume that stores database files.":
+    "Držite PostgreSQL u privatnoj mreži, dopustite veze samo s pouzdanih poslužitelja aplikacije, koristite TLS s pouzdanim certifikatom i šifrirajte poslužitelj ili volumen s datotekama baze.",
+  "Accounts and authentication": "Računi i autentifikacija",
+  "Use SCRAM-SHA-256, remove trust rules, rotate credentials, and connect the dashboard using a dedicated role rather than postgres. Store secrets only on the server in .env.local; never commit them or put them in browser code.":
+    "Koristite SCRAM-SHA-256, uklonite pravila trust, redovito mijenjajte vjerodajnice i povežite nadzornu ploču posebnom ulogom umjesto ulogom postgres. Tajne pohranjujte samo na poslužitelju u .env.local datoteci; nemojte ih uvrstiti u Git ni kod preglednika.",
+  "Tables and policies": "Tablice i pravila",
+  "Enable RLS on tables exposed to users, create policies that grant only the required operations, and test them using a non-superuser role. Superusers and BYPASSRLS roles ignore row-level policies.":
+    "Uključite RLS na tablicama dostupnima korisnicima, definirajte pravila koja dopuštaju samo potrebne radnje i testirajte ih ulogom koja nije superuser. Uloge superuser i BYPASSRLS zaobilaze pravila RLS-a.",
+  "Monitoring and maintenance": "Nadzor i održavanje",
+  "Keep PostgreSQL and the operating system updated, enable useful connection/disconnection logging, monitor access, and periodically review roles, grants, extensions and failed logins.":
+    "Redovito ažurirajte PostgreSQL i operacijski sustav, uključite korisno bilježenje veza i prekida veza, nadzirite pristup i povremeno pregledajte uloge, prava, ekstenzije i neuspjele prijave.",
+  "RLS being enabled does not prove a policy is correct. The dashboard cannot verify your firewall, TLS certificate trust, disk encryption or whether an off-site backup can be restored.":
+    "Uključen RLS ne jamči da su pravila ispravna. Nadzorna ploča ne može provjeriti vatrozid, pouzdanost TLS certifikata, šifriranje diska ni može li se vratiti udaljena sigurnosna kopija.",
+
+  // Authentication setup
+  "Where and how to configure": "Gdje i kako konfigurirati",
+  "Set these values on the machine or container that runs the dashboard application. They do not belong in PostgreSQL's postgresql.conf or in browser code.":
+    "Postavite ove vrijednosti na računalu ili u spremniku u kojem radi aplikacija nadzorne ploče. Ne pripadaju u PostgreSQL postgresql.conf ni u kod preglednika.",
+  "For a local checkout, put them in": "Za lokalnu kopiju projekta unesite ih u",
+  "in the project root, then restart the Next.js server.":
+    "u korijenskoj mapi projekta, a zatim ponovno pokrenite Next.js poslužitelj.",
+  "For Docker or a hosting provider, use that runtime's environment-variable or secret settings instead.":
+    "Za Docker ili pružatelja hostinga koristite njegove postavke varijabli okruženja ili tajni.",
+  "Enable public registration only when ready with": "Javnu registraciju uključite tek kada budete spremni postavljanjem",
+  "Configure the Auth API": "Konfigurirajte Auth API",
+  "Set these values where the PostgreSQL Manager Next.js process runs, not on the user's device.":
+    "Postavite ove vrijednosti ondje gdje se izvršava PostgreSQL Manager Next.js, a ne na uređaju korisnika.",
+  "1. Prepare a separate Auth database role": "1. Pripremite zasebnu Auth ulogu baze",
+  "Apply the Auth schema using the connected administrator session, create a login role with a strong unique password, then apply the Runtime database grants shown on this page. Do not use the postgres superuser for AUTH_DATABASE_URL.":
+    "Primijenite Auth shemu povezanom administratorskom sesijom, stvorite prijavnu ulogu sa snažnom jedinstvenom lozinkom i primijenite prikazanu dodjelu runtime prava. Za AUTH_DATABASE_URL nemojte koristiti postgres superuser.",
+  "2. Add environment variables to the application runtime": "2. Dodajte varijable okruženja aplikaciji",
+  "For local development, create .env.local beside package.json in the project root. If the app runs in Docker, configure these variables for the app container; localhost inside that container is not the PostgreSQL container.":
+    "Za lokalni razvoj stvorite .env.local pokraj package.json u korijenskoj mapi projekta. Ako aplikacija radi u Dockeru, postavite varijable u spremniku aplikacije; localhost unutar tog spremnika nije PostgreSQL spremnik.",
+  "On a shared Docker network, use the PostgreSQL service/container DNS name as database-host. Generate a secret with Node.js:":
+    "Na zajedničkoj Docker mreži kao database-host koristite DNS naziv PostgreSQL usluge/spremnika. Generirajte tajnu pomoću Node.js:",
+  "3. Restart and verify": "3. Ponovno pokrenite i provjerite",
+  "Save .env.local and restart or redeploy the dashboard process; environment changes are not picked up by a running server. Return here and refresh: database configured, secret configured, database connection and SQL schema should all show Ready.":
+    "Spremite .env.local i ponovno pokrenite ili ponovno postavite nadzornu ploču; pokrenuti poslužitelj ne preuzima promjene okruženja. Vratite se ovamo i osvježite: postavljena baza, tajna, veza i SQL shema trebale bi prikazivati status Spremno.",
+  "Keep AUTH_ALLOW_SIGNUPS=false until public registration is intended. Set CORS_ORIGIN to the exact HTTPS browser-app origin; CORS is not an authentication mechanism.":
+    "Ostavite AUTH_ALLOW_SIGNUPS=false dok ne odlučite omogućiti javnu registraciju. CORS_ORIGIN postavite na točan HTTPS izvor pregledničke aplikacije; CORS nije mehanizam autentifikacije.",
+  "Never commit .env.local, real database URLs or secret values. If credentials are exposed, rotate them immediately.":
+    "Nikad nemojte uvrstiti .env.local, stvarne URL-ove baze ni tajne vrijednosti u Git. Ako su vjerodajnice izložene, odmah ih promijenite.",
+
+  // Backup setup
+  "Backup guide": "Vodič za sigurnosne kopije",
+  "No database backup is stored yet.": "Još nije pohranjena sigurnosna kopija baze.",
+  "Create your first backup, keep an encrypted copy away from this server, and test a restore.":
+    "Stvorite prvu kopiju, pohranite šifriranu kopiju izvan ovog poslužitelja i isprobajte vraćanje.",
+  "How to set it up": "Kako postaviti",
+  "How to configure database backups": "Kako konfigurirati sigurnosne kopije baze",
+  "The backup runs on the machine hosting this dashboard, not inside PostgreSQL.":
+    "Sigurnosna kopija izrađuje se na računalu s nadzornom pločom, a ne unutar PostgreSQL-a.",
+  "1. Install PostgreSQL client tools": "1. Instalirajte PostgreSQL klijentske alate",
+  "Install pg_dump and psql on the dashboard server. Use a client version that supports the PostgreSQL server version.":
+    "Instalirajte pg_dump i psql na poslužitelj nadzorne ploče. Verzija klijenta mora podržavati verziju PostgreSQL poslužitelja.",
+  "2. Configure custom executable paths if needed": "2. Po potrebi postavite prilagođene putanje",
+  "Create or edit .env.local in the dashboard project root, add absolute paths, then restart the dashboard process.":
+    "Stvorite ili uredite .env.local u korijenskoj mapi projekta, dodajte apsolutne putanje i ponovno pokrenite nadzornu ploču.",
+  "3. Create and verify a backup": "3. Stvorite i provjerite sigurnosnu kopiju",
+  "Choose a database and select Create backup. Download or copy the generated SQL file, restore it into a separate test database, and verify that the application can read the restored data.":
+    "Odaberite bazu i kliknite Stvori sigurnosnu kopiju. Preuzmite ili kopirajte generiranu SQL datoteku, vratite je u zasebnu probnu bazu i provjerite može li aplikacija čitati vraćene podatke.",
+  "4. Protect backup copies": "4. Zaštitite sigurnosne kopije",
+  "Backups are plain SQL files on local disk. Encrypt them, restrict file permissions, copy them to separate off-site storage, define retention, and schedule recurring backups with your operating system or hosting provider.":
+    "Sigurnosne kopije obične su SQL datoteke na lokalnom disku. Šifrirajte ih, ograničite dozvole datoteka, kopirajte ih u zasebnu udaljenu pohranu, odredite rok čuvanja i zakažite redovite kopije putem operacijskog sustava ili pružatelja hostinga.",
+  "A file on the same server is not disaster protection. Do not put database passwords in backup files or commit backups to Git.":
+    "Datoteka na istom poslužitelju ne štiti od kvara. Nemojte stavljati lozinke baze u kopije ni uvrštavati sigurnosne kopije u Git.",
+
+  // Runtime monitoring and logs
+  "System resources": "Sistemski resursi",
+  "Live usage of the dashboard process and the host running it.":
+    "Trenutačna potrošnja procesa nadzorne ploče i računala na kojem radi.",
+  "Dashboard CPU": "CPU nadzorne ploče",
+  "of {count} host CPU cores": "od {count} jezgri CPU-a računala",
+  "Dashboard RAM": "RAM nadzorne ploče",
+  "Heap: {used} / {total}": "Heap: {used} / {total}",
+  "Host RAM": "RAM računala",
+  "Free of {total}": "Slobodno od ukupno {total}",
+  "Operating system": "Operacijski sustav",
+  "Node.js {version} · {arch}": "Node.js {version} · {arch}",
+  "Dashboard runtime information": "Informacije o okruženju nadzorne ploče",
+  "Host uptime: {time}": "Vrijeme rada računala: {time}",
+  "Application process memory": "Memorija procesa aplikacije",
+  "Available system memory": "Dostupna sistemska memorija",
+  "These metrics describe the dashboard's Node.js process and its host, not the PostgreSQL process. For a database on another host or container, use monitoring on that machine.":
+    "Ove metrike opisuju Node.js proces nadzorne ploče i njegovo računalo, a ne PostgreSQL proces. Za bazu na drugom računalu ili spremniku koristite nadzor na tom sustavu.",
+  "Log setup guide": "Vodič za zapisnike",
+  "Application events are kept in memory (up to 200 entries). Database activity below is live, not a historical PostgreSQL log. Use the guide to configure PostgreSQL's own log files.":
+    "Događaji aplikacije čuvaju se u memoriji (do 200 zapisa). Aktivnost baze u nastavku trenutačna je, a ne povijesni PostgreSQL zapisnik. Pomoću vodiča konfigurirajte zapisnike samog PostgreSQL-a.",
+  "Server and database diagnostics": "Dijagnostika poslužitelja i baze",
+  "PostgreSQL statistics collected since {time}.": "PostgreSQL statistika prikupljena od {time}.",
+  "Current PostgreSQL counters and dashboard process resource usage.":
+    "Trenutačni PostgreSQL brojači i potrošnja resursa procesa nadzorne ploče.",
+  "Shared buffer hit rate": "Stopa pogodaka u dijeljenom međuspremniku",
+  "Higher is generally better; workload dependent.": "Viša je uglavnom bolja, ovisno o opterećenju.",
+  "Temporary data written": "Zapisani privremeni podaci",
+  "Disk writes from temporary query files.": "Zapisi na disk iz privremenih datoteka upita.",
+  "Dashboard process CPU": "CPU procesa nadzorne ploče",
+  "Dashboard process RAM": "RAM procesa nadzorne ploče",
+  "Heap used: {size}": "Iskorišteni heap: {size}",
+  "Host available RAM": "Dostupan RAM računala",
+  "of {size} total": "od ukupno {size}",
+  "Database deadlocks": "Zastoji baze",
+  "Since PostgreSQL statistics were last reset.": "Od zadnjeg resetiranja PostgreSQL statistike.",
+  "PostgreSQL version": "Verzija PostgreSQL-a",
+  "Started {time}": "Pokrenut {time}",
+  "CPU and RAM here describe the Node.js dashboard process and its host, not the PostgreSQL server.":
+    "CPU i RAM ovdje opisuju Node.js proces nadzorne ploče i njegovo računalo, a ne PostgreSQL poslužitelj.",
+  "PostgreSQL log setup": "Postavljanje PostgreSQL zapisnika",
+  "Database server logs are separate from the dashboard's in-memory application events.":
+    "Zapisnici poslužitelja baze odvojeni su od događaja aplikacije koji se čuvaju u memoriji nadzorne ploče.",
+  "On the PostgreSQL server, configure postgresql.conf (or the managed-service logging settings), then reload or restart PostgreSQL as required by the setting.":
+    "Na PostgreSQL poslužitelju konfigurirajte postgresql.conf (ili postavke zapisivanja upravljane usluge), a zatim ponovno učitajte ili pokrenite PostgreSQL, ovisno o postavci.",
+  "Find the active log directory with SHOW log_directory; and SHOW log_filename;. The dashboard does not read server log files; use the host's journal, container logs or your managed PostgreSQL provider's log viewer.":
+    "Aktivnu mapu zapisnika pronađite naredbama SHOW log_directory; i SHOW log_filename;. Nadzorna ploča ne čita datoteke poslužiteljskih zapisnika; koristite sistemski dnevnik računala, zapisnike spremnika ili preglednik zapisnika pružatelja PostgreSQL usluge.",
+  "Avoid log_statement = 'all' on production unless necessary: SQL logs can contain personal data, secrets and large amounts of traffic. Restrict log-file permissions and retention.":
+    "U produkciji izbjegavajte log_statement = 'all' osim ako je nužno: SQL zapisnici mogu sadržavati osobne podatke, tajne i velik promet. Ograničite dozvole i rok čuvanja datoteka.",
+
+  // API explorer and SQL terminal
+  "Choose your app platform": "Odaberite platformu aplikacije",
+  Flutter: "Flutter",
+  "Dart + http. Keep the token in platform-secure storage.":
+    "Dart + http. Čuvajte token u sigurnoj pohrani platforme.",
+  "Working samples for iOS, Android, Flutter, React and plain web.":
+    "Primjeri za iOS, Android, Flutter, React i obične web-stranice.",
+  "API endpoints": "API krajnje točke",
+  "Browse endpoints by feature or search by method, route and description.":
+    "Pregledajte krajnje točke po funkciji ili ih pretražite prema metodi, ruti i opisu.",
+  "Search endpoints": "Pretraži krajnje točke",
+  "No API endpoints match this search.": "Nijedna API krajnja točka ne odgovara pretraživanju.",
+  "Finished in {time} ms": "Završeno za {time} ms",
+  "Waiting for a query": "Čekanje upita",
+  "No command executed": "Nijedna naredba nije izvršena",
+
+  // PostgreSQL setup guide
+  "Setup guide": "Vodič za postavljanje",
+  "Build your PostgreSQL setup":
+    "Postavite vlastito PostgreSQL okruženje",
+  "Beginner guide": "Vodič za početnike",
+  "Open dashboard": "Otvori nadzornu ploču",
+  "New to PostgreSQL? Follow the setup guide.":
+    "Prvi put koristite PostgreSQL? Slijedite vodič za postavljanje.",
+  "A beginner-friendly walkthrough from a Docker database to the dashboard API, with a safe Cloudflare option.":
+    "Vodič za početnike: od PostgreSQL baze u Dockeru do API-ja i nadzorne ploče, uz sigurnu opciju za Cloudflare.",
+  "Start with the recommended local setup, then choose whether to keep it private or publish the dashboard through Cloudflare.":
+    "Započnite preporučenim lokalnim postavljanjem, a zatim odlučite želite li sve ostaviti privatnim ili objaviti nadzornu ploču putem Cloudflarea.",
+  "Recommended path": "Preporučeni način",
+  "Docker + local dashboard": "Docker + lokalna nadzorna ploča",
+  "Start with PostgreSQL in Docker and run this app locally.":
+    "Započnite s PostgreSQL-om u Dockeru i lokalno pokrenite ovu aplikaciju.",
+  "Cloudflare Tunnel": "Cloudflare Tunnel",
+  "Safely publish only the web dashboard/API.":
+    "Sigurno objavite samo web-nadzornu ploču/API.",
+  "Advanced Cloudflare Workers": "Napredni Cloudflare Workers",
+  "A separate hosting path for a fixed database connection.":
+    "Odvojen način hostanja za fiksnu vezu s bazom.",
+  "About 20–30 minutes": "Otprilike 20–30 minuta",
+  "You need Docker Desktop, Node.js LTS, this project, and a password manager.":
+    "Potrebni su Docker Desktop, Node.js LTS, ovaj projekt i upravitelj lozinki.",
+  "How the pieces fit together": "Kako su dijelovi povezani",
+  "The dashboard includes its own protected API. Your browser talks to the dashboard; only the Node.js server connects to PostgreSQL.":
+    "Nadzorna ploča ima vlastiti zaštićeni API. Preglednik komunicira s nadzornom pločom, a samo Node.js poslužitelj spaja se na PostgreSQL.",
+  "Keep port 5432 private. Cloudflare should publish the dashboard/API, not the database port.":
+    "Port 5432 ostavite privatnim. Putem Cloudflarea objavite nadzornu ploču/API, a ne port baze.",
+  "Guide contents": "Sadržaj vodiča",
+  "1. Prepare": "1. Priprema",
+  "2. Start PostgreSQL in Docker": "2. Pokrenite PostgreSQL u Dockeru",
+  "3. Start the dashboard and API": "3. Pokrenite nadzornu ploču i API",
+  "4. Connect and test": "4. Povežite se i testirajte",
+  "5. Publish safely with Tunnel": "5. Sigurno objavite putem Tunnela",
+  "6. Workers and Hyperdrive": "6. Workers i Hyperdrive",
+  "7. Verify and troubleshoot": "7. Provjerite i riješite probleme",
+  "Step {number}": "Korak {number}",
+  "Before you begin": "Prije početka",
+  "Install Docker Desktop and make sure it is running.":
+    "Instalirajte Docker Desktop i provjerite da je pokrenut.",
+  "Install a supported Node.js LTS release and Git.":
+    "Instalirajte podržano LTS izdanje Node.js-a i Git.",
+  "Open this repository in a terminal. Do not put real passwords in screenshots, Git, or chat.":
+    "Otvorite ovaj repozitorij u terminalu. Stvarne lozinke nemojte spremati u slike, Git ni razgovore.",
+  "Create a Docker Compose file": "Napravite Docker Compose datoteku",
+  "Create compose.yaml in the project root and paste this local-development configuration. It binds PostgreSQL to this computer only and stores data in a named volume.":
+    "U korijenu projekta napravite compose.yaml i zalijepite ovu konfiguraciju za lokalni razvoj. PostgreSQL je dostupan samo na ovom računalu, a podatke čuva u imenovanom volumenu.",
+  "Create a .env file beside compose.yaml. Docker Compose reads this file for the password substitution. Keep it private; .env files are ignored by this project's Git configuration.":
+    "Pokraj compose.yaml napravite datoteku .env. Docker Compose iz nje čita lozinku. Čuvajte je privatno; Git konfiguracija ovog projekta zanemaruje .env datoteke.",
+  "The Compose .env file and the dashboard's .env.local file are separate files with different purposes.":
+    "Compose datoteka .env i datoteka nadzorne ploče .env.local odvojene su datoteke s različitim namjenama.",
+  "Generate a random password": "Generirajte nasumičnu lozinku",
+  "Replace the placeholder with the generated value.":
+    "Zamijenite oglednu vrijednost generiranom lozinkom.",
+  "Start and check the database": "Pokrenite i provjerite bazu",
+  "PostgreSQL is ready when pg_isready reports accepting connections.":
+    "PostgreSQL je spreman kada pg_isready javi da prihvaća veze.",
+  "This Docker image creates its initial role with administrator privileges. That is acceptable for an isolated local exercise, but do not expose this port or reuse that role for a public application.":
+    "Ova Docker slika početnu ulogu stvara s administratorskim ovlastima. To je prihvatljivo za izolirani lokalni pokus, ali nemojte izlagati ovaj port niti tu ulogu koristiti za javnu aplikaciju.",
+  "Start the dashboard API locally": "Lokalno pokrenite API nadzorne ploče",
+  "The API is already part of this Next.js application; you do not need to install a separate PostgreSQL REST server for the dashboard.":
+    "API je već dio ove Next.js aplikacije; za nadzornu ploču ne morate instalirati zaseban PostgreSQL REST poslužitelj.",
+  "Install dependencies and copy the sample settings": "Instalirajte pakete i kopirajte ogledne postavke",
+  "Copy .env.example to .env.local, then set the defaults below. These values prefill the sign-in form; they do not automatically connect the dashboard.":
+    "Kopirajte .env.example u .env.local i postavite zadane vrijednosti u nastavku. One popunjavaju obrazac za prijavu, ali ne povezuju automatski nadzornu ploču.",
+  "Generate a stable session secret and keep it out of Git.":
+    "Generirajte trajnu tajnu sesije i nemojte je spremati u Git.",
+  "Use a different value from the PostgreSQL password.":
+    "Koristite vrijednost različitu od lozinke PostgreSQL-a.",
+  "Start the app": "Pokrenite aplikaciju",
+  "Open the local address and sign in with the same database credentials you used in the Compose file.":
+    "Otvorite lokalnu adresu i prijavite se istim podacima baze koje ste unijeli u Compose datoteku.",
+  "Connect the dashboard to PostgreSQL": "Povežite nadzornu ploču s PostgreSQL-om",
+  "The dashboard makes the database connection on the server after you sign in; the browser never connects directly to port 5432.":
+    "Nadzorna ploča uspostavlja vezu s bazom na poslužitelju nakon prijave; preglednik se nikada ne povezuje izravno na port 5432.",
+  "On the sign-in page enter localhost, port 5432, database dashboard, user dashboard_admin, and the password from the private .env file.":
+    "Na stranici za prijavu unesite localhost, port 5432, bazu dashboard, korisnika dashboard_admin i lozinku iz privatne .env datoteke.",
+  "After login, open SQL Editor and run this read-only test.":
+    "Nakon prijave otvorite SQL uređivač i pokrenite ovaj test koji samo čita podatke.",
+  "A successful response shows the PostgreSQL version, database name, and connected role.":
+    "Uspješan odgovor prikazuje verziju PostgreSQL-a, naziv baze i povezanu ulogu.",
+  "Built-in API routes": "Ugrađene API rute",
+  "The /api routes use the signed-in dashboard session. Browse /api-docs for endpoints. Do not put a PostgreSQL administrator password or dashboard bearer token in a public browser application.":
+    "Rute /api koriste prijavljenu sesiju nadzorne ploče. Krajnje točke pregledajte na stranici /api-docs. Administratorsku lozinku PostgreSQL-a ni token nadzorne ploče nemojte stavljati u javnu aplikaciju preglednika.",
+  "The separate application-user Auth API uses AUTH_DATABASE_URL and its own restricted role; it is not the same as the dashboard's PostgreSQL login.":
+    "Odvojeni API za autentifikaciju korisnika aplikacije koristi AUTH_DATABASE_URL i vlastitu ograničenu ulogu; to nije ista prijava kao ona za PostgreSQL nadzorne ploče.",
+  "Expose the dashboard with Cloudflare Tunnel": "Objavite nadzornu ploču putem Cloudflare Tunnela",
+  "This is the recommended Cloudflare option for the current project. The app and Docker database stay on your server; the outbound tunnel publishes only the dashboard over HTTPS.":
+    "Ovo je preporučena Cloudflare opcija za trenutačni projekt. Aplikacija i Docker baza ostaju na vašem poslužitelju, a odlazni tunel putem HTTPS-a objavljuje samo nadzornu ploču.",
+  "Run the production dashboard on the server": "Pokrenite produkcijsku nadzornu ploču na poslužitelju",
+  "Keep PostgreSQL bound to 127.0.0.1:5432. Run the Next.js app on localhost:3001 on the same machine as cloudflared.":
+    "PostgreSQL ostavite vezan uz 127.0.0.1:5432. Next.js aplikaciju pokrenite na localhost:3001, na istom računalu kao cloudflared.",
+  "Create a named tunnel and hostname": "Napravite imenovani tunel i naziv hosta",
+  "In Cloudflare, create a Tunnel, install cloudflared using the command shown for your operating system, then add a Published application route to http://localhost:3001.":
+    "U Cloudflareu napravite Tunnel, instalirajte cloudflared naredbom prikazanom za vaš operacijski sustav i dodajte rutu objavljene aplikacije prema http://localhost:3001.",
+  "Protect access": "Zaštitite pristup",
+  "Put the dashboard hostname behind Cloudflare Access and require an identity check. Keep dashboard login enabled as a second layer.":
+    "Stavite naziv hosta nadzorne ploče iza Cloudflare Accessa i zahtijevajte provjeru identiteta. Zadržite prijavu u nadzornu ploču kao dodatni sloj zaštite.",
+  "Never publish port 5432 or create a public tunnel route to PostgreSQL. Cloudflare Tunnel is for the web app, not an excuse to expose the database.":
+    "Nikada nemojte objaviti port 5432 niti napraviti javnu tunelsku rutu prema PostgreSQL-u. Cloudflare Tunnel služi za web-aplikaciju, a ne za javno izlaganje baze.",
+  "Set CORS_ORIGIN only when a separate browser app calls the API from another origin. Use its exact HTTPS origin, never * in production.":
+    "CORS_ORIGIN postavite samo ako zasebna aplikacija preglednika poziva API s druge adrese. Unesite točnu HTTPS adresu i u produkciji nikada nemojte koristiti *.",
+  "Host the API on Cloudflare Workers (advanced)": "Hostajte API na Cloudflare Workersima (napredno)",
+  "Workers + Hyperdrive is a different deployment model, not a switch in the dashboard settings.":
+    "Workers + Hyperdrive drugačiji je način objave, a ne prekidač u postavkama nadzorne ploče.",
+  "For a new Worker, Hyperdrive provides a PostgreSQL connection string through a Cloudflare binding. The database must be reachable from Cloudflare, or connected privately through Workers VPC.":
+    "Za novi Worker Hyperdrive daje PostgreSQL vezu putem Cloudflare povezivanja. Baza mora biti dostupna iz Cloudflarea ili privatno povezana putem Workers VPC-a.",
+  "This repository currently creates PostgreSQL pools from the host, user, and password entered at dashboard login. A single Hyperdrive binding targets a configured database, so it is not a drop-in replacement for this multi-connection dashboard.":
+    "Ovaj repozitorij trenutačno stvara PostgreSQL veze prema hostu, korisniku i lozinci unesenima pri prijavi u nadzornu ploču. Jedno Hyperdrive povezivanje cilja konfiguriranu bazu, pa nije izravna zamjena za ovu nadzornu ploču s više načina povezivanja.",
+  "Use the Tunnel steps above to publish this dashboard today. Choose Workers + Hyperdrive only if you are prepared to adapt and test the database connection layer, deployment adapter, bindings, and private-network access.":
+    "Za trenutačnu objavu ove nadzorne ploče slijedite korake za Tunnel. Workers + Hyperdrive odaberite samo ako ste spremni prilagoditi i testirati sloj veze s bazom, adapter za objavu, povezivanja i pristup privatnoj mreži.",
+  "The Cloudflare migration command changes project files. Use a clean branch or backup and review every generated change before deployment.":
+    "Cloudflare naredba za migraciju mijenja datoteke projekta. Koristite čistu granu ili sigurnosnu kopiju i pregledajte sve generirane promjene prije objave.",
+  "Official Cloudflare guides": "Službeni Cloudflare vodiči",
+  "Verify the whole connection": "Provjerite cijelu vezu",
+  "Test from the database outward, then check the app and API after signing in.":
+    "Provjerite vezu počevši od baze, a zatim nakon prijave testirajte aplikaciju i API.",
+  "Docker reports the database as healthy.": "Docker prikazuje bazu kao ispravnu.",
+  "Dashboard login says Connected and shows PostgreSQL version.":
+    "Prijava nadzorne ploče prikazuje Povezano i verziju PostgreSQL-a.",
+  "SELECT version() succeeds in SQL Editor.": "SELECT version() uspješno radi u SQL uređivaču.",
+  "The API documentation loads after signing in.":
+    "Dokumentacija API-ja učitava se nakon prijave.",
+  "Backup tools are installed on the machine that runs the dashboard.":
+    "Alati za sigurnosne kopije instalirani su na računalu na kojem radi nadzorna ploča.",
+  "Common fixes": "Česta rješenja",
+  "Use these checks before changing firewall or database exposure.":
+    "Prije promjene vatrozida ili izlaganja baze provjerite sljedeće.",
+  "Connection refused": "Veza je odbijena",
+  "Wait for the database health check. If the dashboard runs in Docker, use the Compose service name (for example postgres), not localhost.":
+    "Pričekajte provjeru ispravnosti baze. Ako nadzorna ploča radi u Dockeru, koristite naziv Compose usluge (primjerice postgres), a ne localhost.",
+  "Port already in use": "Port je već zauzet",
+  "Change the host mapping to 127.0.0.1:5433:5432 and set PGPORT=5433.":
+    "Promijenite mapiranje porta u 127.0.0.1:5433:5432 i postavite PGPORT=5433.",
+  "Password authentication failed": "Provjera lozinke nije uspjela",
+  "Check the private .env value and the login form. Changing POSTGRES_PASSWORD does not change the password in an already initialized database volume.":
+    "Provjerite vrijednost u privatnoj .env datoteci i obrazac za prijavu. Promjena POSTGRES_PASSWORD ne mijenja lozinku u već inicijaliziranom volumenu baze.",
+  "Do not run docker compose down -v to stop the database; -v deletes its data volume.":
+    "Nemojte pokretati docker compose down -v za zaustavljanje baze; opcija -v briše njezin podatkovni volumen.",
+  "Docker Compose configuration": "Docker Compose konfiguracija",
+  "Private Compose environment file": "Privatna Compose datoteka okruženja",
+  "Local dashboard environment": "Lokalno okruženje nadzorne ploče",
+  "Generate AUTH_SECRET": "Generirajte AUTH_SECRET",
+  "Start PostgreSQL": "Pokrenite PostgreSQL",
+  "Check PostgreSQL readiness": "Provjerite spremnost PostgreSQL-a",
+  "Start Next.js locally": "Lokalno pokrenite Next.js",
+  "Run the read-only SQL check": "Pokrenite SQL provjeru samo za čitanje",
+  "Production server command": "Naredba za produkcijski poslužitelj",
+  "Cloudflare Tunnel documentation": "Dokumentacija za Cloudflare Tunnel",
+  "OpenNext Cloudflare deployment guide": "OpenNext vodič za Cloudflare objavu",
+  "Cloudflare Hyperdrive documentation": "Dokumentacija za Cloudflare Hyperdrive",
+  "Workers VPC documentation": "Dokumentacija za Workers VPC",
+  "Copy the Cloudflare migration command": "Primjer Cloudflare naredbe za migraciju",
+  "Image: browser to protected dashboard API to private PostgreSQL database":
+    "Slika: preglednik prema zaštićenom API-ju nadzorne ploče i privatnoj PostgreSQL bazi",
+  "Image: Docker Compose starts PostgreSQL and keeps its files in a persistent volume":
+    "Slika: Docker Compose pokreće PostgreSQL i čuva njegove datoteke u trajnom volumenu",
+  "Image: local Node.js API securely connects the dashboard to PostgreSQL":
+    "Slika: lokalni Node.js API sigurno povezuje nadzornu ploču s PostgreSQL-om",
+  "Image: the dashboard signs in to the Docker database and verifies it with SQL":
+    "Slika: nadzorna ploča prijavljuje se u Docker bazu i provjerava je SQL-om",
+  "Image: Cloudflare Tunnel publishes the dashboard while PostgreSQL stays private":
+    "Slika: Cloudflare Tunnel objavljuje nadzornu ploču dok PostgreSQL ostaje privatan",
+  "Image: a Cloudflare Worker reaches a remote PostgreSQL database through Hyperdrive":
+    "Slika: Cloudflare Worker pristupa udaljenoj PostgreSQL bazi putem Hyperdrivea",
+  "Image: a terminal checks the database connection with SELECT version()":
+    "Slika: terminal provjerava vezu s bazom naredbom SELECT version()",
 };
 
 function interpolate(value: string, vars?: Record<string, string | number>) {

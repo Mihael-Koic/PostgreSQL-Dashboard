@@ -4,12 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
   CheckCircle2,
+  CircleHelp,
   Database,
   FileWarning,
   HardDrive,
   KeyRound,
   Lock,
   LockOpen,
+  Network,
   Puzzle,
   RefreshCw,
   Server,
@@ -26,9 +28,11 @@ import {
   Panel,
   PanelHeader,
   StatCard,
+  Modal,
   TableSkeleton,
 } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
+import type { SecurityCheckId } from "@/lib/security-checklist";
 
 type SecurityResponse = {
   success: boolean;
@@ -83,6 +87,8 @@ type SecurityResponse = {
     error: string | null;
   }[];
   hbaError: string | null;
+  securityChecks: { id: SecurityCheckId; passed: boolean }[];
+  app: { corsOrigin: string };
   extensions: { name: string; version: string }[];
 };
 
@@ -102,6 +108,7 @@ export default function SecurityPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const loadSecurity = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -118,6 +125,7 @@ export default function SecurityPage() {
       }
 
       setData(result);
+      if (manual) window.dispatchEvent(new Event("pgm:security-checks-updated"));
     } catch (err) {
       setError(
         err instanceof Error
@@ -136,6 +144,33 @@ export default function SecurityPage() {
 
   const rlsTables = data?.tables.filter((table) => table.rls_enabled) ?? [];
   const unprotectedTables = data?.tables.filter((table) => !table.rls_enabled) ?? [];
+  const securityGuidance: Record<SecurityCheckId, { title: string; detail: string }> = {
+    tls: {
+      title: t("Encrypt the PostgreSQL connection"),
+      detail: t("Configure PostgreSQL TLS certificates and connect using SSL. Encryption alone does not verify a certificate unless the client trusts its issuer."),
+    },
+    "password-encryption": {
+      title: t("Use SCRAM password encryption"),
+      detail: t("Set password_encryption to scram-sha-256 in postgresql.conf, reload PostgreSQL, and reset existing role passwords."),
+    },
+    "least-privilege": {
+      title: t("Use a least-privileged dashboard role"),
+      detail: t("Create a dedicated login role with only the permissions the dashboard needs; avoid superuser, CREATEDB, CREATEROLE and BYPASSRLS."),
+    },
+    "host-authentication": {
+      title: t("Review pg_hba.conf authentication"),
+      detail: t("Remove trust and legacy md5 rules, prefer scram-sha-256, restrict client addresses, then reload PostgreSQL."),
+    },
+    "row-level-security": {
+      title: t("Protect application tables with RLS"),
+      detail: t("Enable RLS and write least-privilege policies for each exposed table. Test access as the application role, not as a superuser."),
+    },
+    "cors-origin": {
+      title: t("Restrict browser API origins"),
+      detail: t("Set CORS_ORIGIN in the dashboard server's .env.local to the exact HTTPS origin of your app; do not use * in production."),
+    },
+  };
+  const failedChecks = data?.securityChecks.filter((check) => !check.passed) ?? [];
 
   return (
     <AppShell>
@@ -144,17 +179,26 @@ export default function SecurityPage() {
           title={t("Security")}
           description={t("Encryption, authentication, row-level security and installed extensions.")}
           actions={
-            <button
-              onClick={() => loadSecurity(true)}
-              disabled={loading || refreshing}
-              className="flex items-center gap-2 rounded-md border border-[var(--border-4)] px-3 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--panel-2)] disabled:opacity-50"
-            >
-              <RefreshCw
-                size={14}
-                className={refreshing ? "animate-spin" : ""}
-              />
-              {t("Refresh")}
-            </button>
+            <>
+              <button
+                onClick={() => setGuideOpen(true)}
+                className="inline-flex items-center gap-2 rounded-md border border-[var(--border-4)] px-3 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--panel-2)]"
+              >
+                <CircleHelp size={14} />
+                {t("Security guide")}
+              </button>
+              <button
+                onClick={() => loadSecurity(true)}
+                disabled={loading || refreshing}
+                className="flex items-center gap-2 rounded-md border border-[var(--border-4)] px-3 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--panel-2)] disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={14}
+                  className={refreshing ? "animate-spin" : ""}
+                />
+                {t("Refresh")}
+              </button>
+            </>
           }
         />
 
@@ -166,6 +210,47 @@ export default function SecurityPage() {
 
         {data && (
           <>
+            <Panel className="mb-5 overflow-hidden">
+              <PanelHeader
+                title={t("Security checklist")}
+                description={
+                  failedChecks.length
+                    ? t("{count} automated checks need attention. This warning stays visible until they pass.", { count: failedChecks.length })
+                    : t("All automated checks pass. Review the infrastructure guidance before exposing this server.")
+                }
+                actions={
+                  <Badge tone={failedChecks.length ? "amber" : "green"}>
+                    {failedChecks.length ? t("Needs attention") : t("Checks passed")}
+                  </Badge>
+                }
+              />
+              <div className="divide-y divide-[var(--border)]">
+                {data.securityChecks.map((check) => {
+                  const Icon = check.passed ? CheckCircle2 : FileWarning;
+                  const guidance = securityGuidance[check.id];
+
+                  return (
+                    <div key={check.id} className="flex items-start gap-3 px-5 py-4">
+                      <Icon
+                        size={16}
+                        className={`mt-0.5 shrink-0 ${check.passed ? "text-[var(--accent)]" : "text-amber-400"}`}
+                      />
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-[var(--text-2)]">{guidance.title}</div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-[var(--muted)]">{guidance.detail}</p>
+                      </div>
+                      <Badge tone={check.passed ? "green" : "amber"}>
+                        {check.passed ? t("Passed") : t("Needs attention")}
+                      </Badge>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="border-t border-[var(--border)] px-5 py-3 text-[11px] leading-relaxed text-[var(--muted)]">
+                {t("These checks are a baseline, not a guarantee. Review network exposure, storage encryption, backup isolation and policy behavior yourself.")}
+              </div>
+            </Panel>
+
             <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard
                 label={t("Connection encryption")}
@@ -250,6 +335,11 @@ export default function SecurityPage() {
                       label: t("Data directory"),
                       value: data.settings.dataDirectory ?? "—",
                       icon: HardDrive,
+                    },
+                    {
+                      label: t("Browser API origin"),
+                      value: data.app.corsOrigin,
+                      icon: Network,
                     },
                   ].map((item) => {
                     const Icon = item.icon;
@@ -534,6 +624,37 @@ export default function SecurityPage() {
           </div>
         )}
       </div>
+
+      {guideOpen && (
+        <Modal
+          title={t("How to secure the database")}
+          description={t("The dashboard checks settings it can inspect. Infrastructure and policy correctness still need an administrator's review.")}
+          onClose={() => setGuideOpen(false)}
+          maxWidth="max-w-3xl"
+        >
+          <div className="space-y-5 text-xs leading-5 text-[var(--text-2)]">
+            <section>
+              <h3 className="mb-2 flex items-center gap-2 font-semibold"><Lock size={15} />{t("Network and encryption")}</h3>
+              <p>{t("Keep PostgreSQL on a private network, allow connections only from trusted application hosts, use TLS with a trusted certificate, and encrypt the host or volume that stores database files.")}</p>
+            </section>
+            <section>
+              <h3 className="mb-2 flex items-center gap-2 font-semibold"><KeyRound size={15} />{t("Accounts and authentication")}</h3>
+              <p>{t("Use SCRAM-SHA-256, remove trust rules, rotate credentials, and connect the dashboard using a dedicated role rather than postgres. Store secrets only on the server in .env.local; never commit them or put them in browser code.")}</p>
+            </section>
+            <section>
+              <h3 className="mb-2 flex items-center gap-2 font-semibold"><ShieldCheck size={15} />{t("Tables and policies")}</h3>
+              <p>{t("Enable RLS on tables exposed to users, create policies that grant only the required operations, and test them using a non-superuser role. Superusers and BYPASSRLS roles ignore row-level policies.")}</p>
+            </section>
+            <section>
+              <h3 className="mb-2 flex items-center gap-2 font-semibold"><Activity size={15} />{t("Monitoring and maintenance")}</h3>
+              <p>{t("Keep PostgreSQL and the operating system updated, enable useful connection/disconnection logging, monitor access, and periodically review roles, grants, extensions and failed logins.")}</p>
+            </section>
+            <p className="rounded-md border border-amber-500/20 bg-amber-500/5 p-3 text-[var(--muted)]">
+              {t("RLS being enabled does not prove a policy is correct. The dashboard cannot verify your firewall, TLS certificate trust, disk encryption or whether an off-site backup can be restored.")}
+            </p>
+          </div>
+        </Modal>
+      )}
     </AppShell>
   );
 }

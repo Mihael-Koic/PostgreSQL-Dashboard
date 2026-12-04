@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   AlertTriangle,
   Bell,
+  BookOpen,
   ChevronRight,
   CircleHelp,
   Database,
@@ -60,6 +61,7 @@ const navigation: { title: string; items: NavigationItem[] }[] = [
   {
     title: "TOOLS",
     items: [
+      { name: "Setup guide", icon: BookOpen, href: "/setup-guide" },
       { name: "Backups", icon: HardDrive, href: "/backups" },
       { name: "Logs", icon: FileClock, href: "/logs" },
       { name: "Settings", icon: Settings, href: "/settings" },
@@ -96,6 +98,16 @@ type HealthResponse = {
   checkedAt?: string;
 };
 
+type SecurityCheckStatus = {
+  id: string;
+  passed: boolean;
+};
+
+type SecurityResponse = {
+  success: boolean;
+  securityChecks?: SecurityCheckStatus[];
+};
+
 const GITHUB_URL = "https://github.com/Mihael-Koic/PostgreSQL-Dashboard";
 
 function isActive(pathname: string, item: NavigationItem) {
@@ -129,6 +141,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [securityChecks, setSecurityChecks] = useState<SecurityCheckStatus[] | null>(null);
+  const [securityCheckFailed, setSecurityCheckFailed] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
 
@@ -144,6 +158,44 @@ export default function AppShell({ children }: { children: ReactNode }) {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!session?.session) return;
+    if (session.session.mode === "demo") {
+      setSecurityChecks([]);
+      setSecurityCheckFailed(false);
+      return;
+    }
+
+    let active = true;
+    const load = async () => {
+      try {
+        const response = await fetch("/api/security", { cache: "no-store" });
+        const result = (await response.json()) as SecurityResponse;
+        if (!response.ok || !result.success || !Array.isArray(result.securityChecks)) {
+          throw new Error("Security checks are unavailable.");
+        }
+        if (active) {
+          setSecurityChecks(result.securityChecks);
+          setSecurityCheckFailed(false);
+        }
+      } catch {
+        if (active) {
+          setSecurityChecks(null);
+          setSecurityCheckFailed(true);
+        }
+      }
+    };
+
+    void load();
+    window.addEventListener("pgm:security-checks-updated", load);
+    const interval = window.setInterval(load, 60_000);
+    return () => {
+      active = false;
+      window.removeEventListener("pgm:security-checks-updated", load);
+      window.clearInterval(interval);
+    };
+  }, [session?.session]);
 
   useEffect(() => {
     let active = true;
@@ -184,6 +236,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const initials = user.slice(0, 2).toUpperCase();
   const issues = health?.issues ?? [];
   const hasIssues = issues.length > 0;
+  const pendingSecurityChecks =
+    securityChecks?.filter((check) => !check.passed).length ?? 0;
+  const securityNeedsAttention =
+    session?.session?.mode !== "demo" &&
+    (securityCheckFailed || pendingSecurityChecks > 0);
   const current = allItems.find((item) => isActive(pathname, item)) ?? allItems.find((item) => item.href === "/");
 
   async function logout() {
@@ -411,7 +468,34 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <div className="min-w-0 flex-1">{children}</div>
+        <div className="min-w-0 flex-1">
+          {securityNeedsAttention && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-500/25 bg-amber-500/10 px-4 py-3 text-xs text-amber-300 sm:px-7"
+            >
+              <span className="flex min-w-0 items-start gap-2">
+                <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+                <span>
+                  <strong className="font-semibold">{t("Database security needs attention")}</strong>
+                  <span className="ml-1.5">
+                    {securityCheckFailed
+                      ? t("Security checks could not be verified.")
+                      : t("{count} security checks need attention.", { count: pendingSecurityChecks })}
+                  </span>
+                </span>
+              </span>
+              <Link
+                href="/security"
+                className="inline-flex shrink-0 items-center gap-1 font-semibold underline underline-offset-2"
+              >
+                <CircleHelp size={14} />
+                {t("Review security steps")}
+              </Link>
+            </div>
+          )}
+          {children}
+        </div>
       </main>
     </div>
   );

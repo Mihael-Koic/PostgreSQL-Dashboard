@@ -35,7 +35,28 @@ type DashboardData = {
     version: string;
     maxConnections: number;
     startedAt: string;
+    serverTime: string;
     uptimeSeconds: number;
+  };
+  runtime?: {
+    application: {
+      cpuPercent: number;
+      rssBytes: number;
+      heapUsedBytes: number;
+      heapTotalBytes: number;
+      externalBytes: number;
+      uptimeSeconds: number;
+      nodeVersion: string;
+      platform: string;
+      architecture: string;
+    };
+    host: {
+      cpuCount: number;
+      totalMemoryBytes: number;
+      freeMemoryBytes: number;
+      uptimeSeconds: number;
+      operatingSystem: string;
+    };
   };
   largestTables: {
     schema: string;
@@ -396,6 +417,85 @@ export default function HomePage() {
               </div>
             </section>
           </div>
+
+          <section className="mb-6 rounded-lg border border-[var(--border)] bg-[var(--panel)]">
+            <div className="border-b border-[var(--border)] px-5 py-4">
+              <h2 className="text-sm font-semibold">{t("System resources")}</h2>
+              <p className="mt-1 text-xs text-[var(--muted)]">
+                {t("Live usage of the dashboard process and the host running it.")}
+              </p>
+            </div>
+            <div className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+                <div className="flex items-center justify-between text-xs text-[var(--muted)]">
+                  <span>{t("Dashboard CPU")}</span>
+                  <Activity size={14} />
+                </div>
+                <div className="mt-3 text-2xl font-semibold tabular-nums">
+                  {data?.runtime ? `${data.runtime.application.cpuPercent.toFixed(1)}%` : "—"}
+                </div>
+                <p className="mt-1 text-[10px] text-[var(--muted)]">
+                  {t("of {count} host CPU cores", { count: data?.runtime?.host.cpuCount ?? 0 })}
+                </p>
+              </div>
+              <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+                <div className="flex items-center justify-between text-xs text-[var(--muted)]">
+                  <span>{t("Dashboard RAM")}</span>
+                  <HardDrive size={14} />
+                </div>
+                <div className="mt-3 text-2xl font-semibold tabular-nums">
+                  {data?.runtime ? formatBytes(data.runtime.application.rssBytes) : "—"}
+                </div>
+                <p className="mt-1 text-[10px] text-[var(--muted)]">
+                  {data?.runtime
+                    ? t("Heap: {used} / {total}", {
+                        used: formatBytes(data.runtime.application.heapUsedBytes),
+                        total: formatBytes(data.runtime.application.heapTotalBytes),
+                      })
+                    : t("Application process memory")}
+                </p>
+              </div>
+              <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+                <div className="flex items-center justify-between text-xs text-[var(--muted)]">
+                  <span>{t("Host RAM")}</span>
+                  <Database size={14} />
+                </div>
+                <div className="mt-3 text-2xl font-semibold tabular-nums">
+                  {data?.runtime ? formatBytes(data.runtime.host.freeMemoryBytes) : "—"}
+                </div>
+                <p className="mt-1 text-[10px] text-[var(--muted)]">
+                  {data?.runtime
+                    ? t("Free of {total}", { total: formatBytes(data.runtime.host.totalMemoryBytes) })
+                    : t("Available system memory")}
+                </p>
+              </div>
+              <div className="rounded-md border border-[var(--border)] bg-[var(--bg)] p-4">
+                <div className="flex items-center justify-between text-xs text-[var(--muted)]">
+                  <span>{t("Operating system")}</span>
+                  <Network size={14} />
+                </div>
+                <div className="mt-3 truncate text-sm font-semibold" title={data?.runtime?.host.operatingSystem}>
+                  {data?.runtime?.host.operatingSystem ?? "—"}
+                </div>
+                <p className="mt-1 text-[10px] text-[var(--muted)]">
+                  {data?.runtime
+                    ? t("Node.js {version} · {arch}", {
+                        version: data.runtime.application.nodeVersion,
+                        arch: data.runtime.application.architecture,
+                      })
+                    : t("Dashboard runtime information")}
+                </p>
+                {data?.runtime && (
+                  <p className="mt-1 text-[10px] text-[var(--muted)]">
+                    {t("Host uptime: {time}", { time: formatUptime(data.runtime.host.uptimeSeconds) })}
+                  </p>
+                )}
+              </div>
+            </div>
+            <p className="border-t border-[var(--border)] px-5 py-3 text-[10px] leading-relaxed text-[var(--muted)]">
+              {t("These metrics describe the dashboard's Node.js process and its host, not the PostgreSQL process. For a database on another host or container, use monitoring on that machine.")}
+            </p>
+          </section>
 
           {/* LARGEST TABLES */}
           <section className="mb-6 rounded-lg border border-[var(--border)] bg-[var(--panel)]">

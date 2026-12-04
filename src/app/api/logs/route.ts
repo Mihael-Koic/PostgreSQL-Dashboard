@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { errorMessage } from "@/lib/pg-utils";
 import { clearLogs, getLogs, recordLog } from "@/lib/logger";
+import { getRuntimeMetrics } from "@/lib/runtime-metrics";
 
 export type ActivityRow = {
   pid: number;
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
   const entries = getLogs(Number.isFinite(limit) ? limit : 100);
 
   try {
-    const [activity, database] = await Promise.all([
+    const [activity, database, runtime] = await Promise.all([
       pool.query<ActivityRow>(`
         SELECT
           pid,
@@ -47,6 +48,11 @@ export async function GET(request: NextRequest) {
         temp_bytes: string;
         blks_read: string;
         blks_hit: string;
+        cache_hit_percent: number | null;
+        database_size: string;
+        stats_reset: string | null;
+        server_version: string;
+        server_started_at: string;
       }>(`
         SELECT
           (SELECT COUNT(*)::int FROM pg_stat_activity WHERE state = 'active') AS active_connections,
@@ -54,10 +60,19 @@ export async function GET(request: NextRequest) {
           d.deadlocks::int AS deadlocks,
           pg_size_pretty(d.temp_bytes) AS temp_bytes,
           d.blks_read::text AS blks_read,
-          d.blks_hit::text AS blks_hit
+          d.blks_hit::text AS blks_hit,
+          ROUND(
+            100.0 * d.blks_hit / NULLIF(d.blks_hit + d.blks_read, 0),
+            1
+          ) AS cache_hit_percent,
+          pg_size_pretty(pg_database_size(d.datname)) AS database_size,
+          d.stats_reset,
+          current_setting('server_version') AS server_version,
+          pg_postmaster_start_time() AS server_started_at
         FROM pg_stat_database d
         WHERE d.datname = current_database()
       `),
+      getRuntimeMetrics(),
     ]);
 
     return NextResponse.json({
@@ -65,6 +80,7 @@ export async function GET(request: NextRequest) {
       entries,
       activity: activity.rows,
       stats: database.rows[0] ?? null,
+      runtime,
       fetchedAt: new Date().toISOString(),
     });
   } catch (error) {
