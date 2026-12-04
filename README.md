@@ -1,6 +1,4 @@
-<p align="center">
-  <img width="1200" alt="PostgreSQL Manager dashboard" src="https://github.com/user-attachments/assets/dc21dea0-39b8-4bf4-970f-3e14b9b22d29" />
-</p>
+<img width="1902" height="920" alt="Screenshot 2026-12-04 at 18 32 15" src="https://github.com/user-attachments/assets/c80475e6-b7cb-45f7-9c56-c113369d3b45" />
 
 <h1 align="center">PostgreSQL Manager</h1>
 
