@@ -39,6 +39,7 @@ export function DemoButton() {
         throw new Error(result.error || "Could not start the demo.");
       }
 
+      setLoading(false);
       router.replace("/");
       router.refresh();
     } catch (err) {
@@ -53,17 +54,17 @@ export function DemoButton() {
         type="button"
         onClick={startDemo}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 rounded px-1 py-1 text-[11px] text-[var(--muted)] transition hover:text-[var(--accent)] disabled:opacity-60"
+        className="inline-flex items-center gap-1.5 rounded-md border border-[var(--accent)]/25 bg-[var(--panel)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--accent)] transition hover:border-[var(--accent)]/50 hover:bg-[var(--accent)]/10 disabled:opacity-60"
       >
         {loading ? (
           <Loader2 size={12} className="animate-spin" />
         ) : (
           <FlaskConical size={12} />
         )}
-        {loading ? "Starting demo..." : "Try interactive demo"}
+        {loading ? "Starting demo..." : "Try demo"}
       </button>
-      <span className="ml-1 text-[10px] text-[var(--muted-3)]">
-        Sample data only
+      <span className="ml-2 text-[10px] text-[var(--muted-3)]">
+        Interactive sample data
       </span>
       {error && (
         <p role="alert" className="mt-1 text-[11px] text-red-400">
