@@ -26,6 +26,7 @@ import {
   TableSkeleton,
 } from "@/components/ui";
 import { formatBytes, formatDateTime, formatRelativeTime } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 type BackupFile = {
   name: string;
@@ -51,6 +52,7 @@ type DatabaseInfo = {
 };
 
 export default function BackupsPage() {
+  const { locale, t } = useI18n();
   const [data, setData] = useState<BackupsResponse | null>(null);
   const [databases, setDatabases] = useState<DatabaseInfo[]>([]);
   const [selectedDatabase, setSelectedDatabase] = useState("");
@@ -76,17 +78,17 @@ export default function BackupsPage() {
       const result = (await response.json()) as BackupsResponse;
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not load backups.");
+        throw new Error(result.error || t("Could not load backups."));
       }
 
       setData(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load backups.");
+      setError(err instanceof Error ? t(err.message) : t("Could not load backups."));
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   const loadDatabases = useCallback(async () => {
     try {
@@ -147,13 +149,13 @@ export default function BackupsPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not create backup.");
+        throw new Error(result.error || t("Could not create backup."));
       }
 
-      setMessage(result.message || "Backup created.");
+      setMessage(t(result.message || "Backup created."));
       await loadBackups();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create backup.");
+      setError(err instanceof Error ? t(err.message) : t("Could not create backup."));
     } finally {
       setBusy(false);
     }
@@ -161,7 +163,7 @@ export default function BackupsPage() {
 
   async function deleteBackup(file: BackupFile) {
     const confirmed = window.confirm(
-      `Delete backup "${file.name}"?\n\nThis removes the file from disk and cannot be undone.`,
+      t('Delete backup "{name}"?\n\nThis removes the file from disk and cannot be undone.', { name: file.name }),
     );
 
     if (!confirmed) return;
@@ -180,13 +182,13 @@ export default function BackupsPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not delete backup.");
+        throw new Error(result.error || t("Could not delete backup."));
       }
 
-      setMessage(result.message || "Backup deleted.");
+      setMessage(t(result.message || "Backup deleted."));
       await loadBackups();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete backup.");
+      setError(err instanceof Error ? t(err.message) : t("Could not delete backup."));
     } finally {
       setBusy(false);
     }
@@ -223,14 +225,14 @@ export default function BackupsPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not restore backup.");
+        throw new Error(result.error || t("Could not restore backup."));
       }
 
-      setMessage(result.message || "Backup restored.");
+      setMessage(t(result.message || "Backup restored."));
       setRestoreFile(null);
       await Promise.all([loadBackups(), loadDatabases()]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not restore backup.");
+      setError(err instanceof Error ? t(err.message) : t("Could not restore backup."));
     } finally {
       setBusy(false);
     }
@@ -240,8 +242,8 @@ export default function BackupsPage() {
     <AppShell>
       <div className="mx-auto max-w-[1500px] p-5 sm:p-8">
         <PageHeader
-          title="Backups"
-          description="Create plain-SQL dumps with pg_dump and restore them into a new database."
+          title={t("Backups")}
+          description={t("Create plain-SQL dumps with pg_dump and restore them into a new database.")}
           actions={
             <button
               onClick={() => loadBackups(true)}
@@ -252,7 +254,7 @@ export default function BackupsPage() {
                 size={14}
                 className={refreshing ? "animate-spin" : ""}
               />
-              Refresh
+              {t("Refresh")}
             </button>
           }
         />
@@ -271,20 +273,19 @@ export default function BackupsPage() {
 
         {data && !toolsReady && (
           <Alert tone="warning">
-            <strong>PostgreSQL client tools are missing.</strong>{" "}
+            <strong>{t("PostgreSQL client tools are missing.")}</strong>{" "}
             {!canCreate && (
               <>
                 <code className="font-mono">pg_dump</code> is needed to create
-                backups.{" "}
+                {t("is needed to create backups.")}{" "}
               </>
             )}
             {!canRestore && (
               <>
-                <code className="font-mono">psql</code> is needed to restore
-                them.{" "}
+                <code className="font-mono">psql</code> {t("is needed to restore them.")}{" "}
               </>
             )}
-            Install the client tools or set{" "}
+            {t("Install the client tools or set")}{" "}
             <code className="font-mono">PG_DUMP_PATH</code> and{" "}
             <code className="font-mono">PSQL_PATH</code> in{" "}
             <code className="font-mono">.env.local</code>.
@@ -293,42 +294,42 @@ export default function BackupsPage() {
 
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            label="Backup files"
+            label={t("Backup files")}
             value={loading ? "..." : stats.files}
-            detail="SQL dumps in the backup folder"
+            detail={t("SQL dumps in the backup folder")}
             icon={FileArchive}
           />
           <StatCard
-            label="Total size"
+            label={t("Total size")}
             value={loading ? "..." : formatBytes(stats.totalSize)}
-            detail="On local disk"
+            detail={t("On local disk")}
             icon={HardDrive}
           />
           <StatCard
-            label="Latest backup"
+            label={t("Latest backup")}
             value={
               loading
                 ? "..."
                 : stats.latest
-                  ? formatRelativeTime(stats.latest.modifiedAt)
+                  ? formatRelativeTime(stats.latest.modifiedAt, locale)
                   : "—"
             }
-            detail={stats.latest?.name ?? "No backups yet"}
+            detail={stats.latest?.name ?? t("No backups yet")}
             icon={RotateCcw}
           />
           <StatCard
-            label="Client tools"
+            label={t("Client tools")}
             value={
               loading
                 ? "..."
                 : toolsReady
-                  ? "Ready"
+                  ? t("Ready")
                   : canCreate || canRestore
-                    ? "Partial"
-                    : "Missing"
+                    ? t("Partial")
+                    : t("Missing")
             }
-            detail={`${canCreate ? "pg_dump" : "no pg_dump"} · ${
-              canRestore ? "psql" : "no psql"
+            detail={`${canCreate ? "pg_dump" : t("no pg_dump")} · ${
+              canRestore ? "psql" : t("no psql")
             }`}
             icon={Database}
             accent={toolsReady ? "text-[var(--accent)]" : "text-amber-400"}
@@ -338,11 +339,11 @@ export default function BackupsPage() {
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
           <Panel className="xl:col-span-2">
             <PanelHeader
-              title="Stored backups"
-              description={data?.directory ?? "Backup directory"}
+              title={t("Stored backups")}
+              description={data?.directory ?? t("Backup directory")}
               actions={
                 <Badge tone={canCreate ? "green" : "amber"}>
-                  {canCreate ? "pg_dump ready" : "pg_dump missing"}
+                  {canCreate ? t("pg_dump ready") : t("pg_dump missing")}
                 </Badge>
               }
             />
@@ -351,10 +352,10 @@ export default function BackupsPage() {
               <table className="w-full min-w-[640px] text-left text-xs">
                 <thead className="bg-[var(--row)] text-[var(--muted)]">
                   <tr>
-                    <th className="px-5 py-4 font-medium">File</th>
-                    <th className="px-5 py-4 font-medium">Size</th>
-                    <th className="px-5 py-4 font-medium">Created</th>
-                    <th className="px-5 py-4 text-right font-medium">Actions</th>
+                    <th className="px-5 py-4 font-medium">{t("File")}</th>
+                    <th className="px-5 py-4 font-medium">{t("Size")}</th>
+                    <th className="px-5 py-4 font-medium">{t("Created")}</th>
+                    <th className="px-5 py-4 text-right font-medium">{t("Actions")}</th>
                   </tr>
                 </thead>
 
@@ -380,7 +381,7 @@ export default function BackupsPage() {
                                 {file.name}
                               </div>
                               <div className="mt-0.5 text-[10px] text-[var(--muted-3)]">
-                                {formatDateTime(file.modifiedAt)}
+                                {formatDateTime(file.modifiedAt, locale)}
                               </div>
                             </div>
                           </div>
@@ -391,7 +392,7 @@ export default function BackupsPage() {
                         </td>
 
                         <td className="px-5 py-4 text-[var(--muted-2)]">
-                          {formatRelativeTime(file.createdAt)}
+                          {formatRelativeTime(file.createdAt, locale)}
                         </td>
 
                         <td className="px-5 py-4">
@@ -399,7 +400,7 @@ export default function BackupsPage() {
                             <a
                               href={`/api/backups/${encodeURIComponent(file.name)}`}
                               className="rounded-md border border-[var(--border-2)] p-2 text-[var(--text-2)] transition hover:bg-[var(--hover)]"
-                              title="Download backup"
+                              title={t("Download backup")}
                             >
                               <Download size={13} />
                             </a>
@@ -409,7 +410,7 @@ export default function BackupsPage() {
                               disabled={busy || !canRestore}
                               className="rounded-md border border-[var(--border-2)] px-2.5 py-1.5 text-[10px] text-[var(--text-2)] transition hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-30"
                             >
-                              Restore
+                              {t("Restore")}
                             </button>
 
                             <button
@@ -429,8 +430,8 @@ export default function BackupsPage() {
                       <td colSpan={4}>
                         <EmptyState
                           icon={FileArchive}
-                          title="No backups yet"
-                          description="Create your first backup using the form on the right."
+                          title={t("No backups yet")}
+                          description={t("Create your first backup using the form on the right.")}
                         />
                       </td>
                     </tr>
@@ -443,14 +444,14 @@ export default function BackupsPage() {
           <div className="space-y-5">
             <Panel>
               <PanelHeader
-                title="Create backup"
-                description="Runs pg_dump with --no-owner and --no-privileges."
+                title={t("Create backup")}
+                description={t("Runs pg_dump with --no-owner and --no-privileges.")}
               />
 
               <form onSubmit={createBackup} className="space-y-4 p-5">
                 <div>
                   <label className="mb-2 block text-xs font-medium text-[var(--text-2)]">
-                    Database
+                    {t("Database")}
                   </label>
                   <select
                     value={selectedDatabase}
@@ -459,7 +460,7 @@ export default function BackupsPage() {
                     className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--fg-strong)] outline-none focus:border-[var(--accent)]/60"
                   >
                     {databases.length === 0 && (
-                      <option value="">No databases found</option>
+                      <option value="">{t("No databases found")}</option>
                     )}
                     {databases.map((database) => (
                       <option key={database.name} value={database.name}>
@@ -479,24 +480,23 @@ export default function BackupsPage() {
                   ) : (
                     <Plus size={14} />
                   )}
-                  {busy ? "Working..." : "Create backup"}
+                  {busy ? t("Working...") : t("Create backup")}
                 </button>
 
                 <p className="text-[10px] leading-relaxed text-[var(--muted-3)]">
-                  Dumps are written to{" "}
+                  {t("Dumps are written to")}{" "}
                   <code className="font-mono">
                     {data?.directory ?? "backups/"}
                   </code>
-                  . Large databases may take a while; the request times out after
-                  10 minutes.
+                  {t(". Large databases may take a while; the request times out after 10 minutes.")}
                 </p>
               </form>
             </Panel>
 
             <Panel>
               <PanelHeader
-                title="Restore safety"
-                description="Restores are non-destructive."
+                title={t("Restore safety")}
+                description={t("Restores are non-destructive.")}
               />
 
               <div className="space-y-3 p-5 text-[11px] leading-relaxed text-[var(--muted)]">
@@ -505,16 +505,14 @@ export default function BackupsPage() {
                     size={14}
                     className="mt-0.5 shrink-0 text-[var(--accent)]"
                   />
-                  A restore always creates a new database. Existing databases
-                  are never overwritten.
+                  {t("A restore always creates a new database. Existing databases are never overwritten.")}
                 </p>
                 <p className="flex gap-2">
                   <AlertTriangle
                     size={14}
                     className="mt-0.5 shrink-0 text-amber-400"
                   />
-                  If psql fails, the new database is dropped again so no partial
-                  restore is left behind.
+                  {t("If psql fails, the new database is dropped again so no partial restore is left behind.")}
                 </p>
               </div>
             </Panel>
@@ -524,8 +522,8 @@ export default function BackupsPage() {
 
       {restoreFile && (
         <Modal
-          title="Restore backup"
-          description={`Restore ${restoreFile.name} into a brand-new database.`}
+          title={t("Restore backup")}
+          description={t("Restore {name} into a brand-new database.", { name: restoreFile.name })}
           onClose={() => !busy && setRestoreFile(null)}
           footer={
             <>
@@ -535,7 +533,7 @@ export default function BackupsPage() {
                 disabled={busy}
                 className="rounded-md border border-[var(--border-2)] px-4 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--hover)] disabled:opacity-50"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="submit"
@@ -548,7 +546,7 @@ export default function BackupsPage() {
                 ) : (
                   <RotateCcw size={14} />
                 )}
-                {busy ? "Restoring..." : "Restore"}
+                {busy ? t("Restoring...") : t("Restore")}
               </button>
             </>
           }
@@ -556,7 +554,7 @@ export default function BackupsPage() {
           <form id="restore-form" onSubmit={restoreBackup} className="space-y-4">
             <div>
               <label className="mb-2 block text-xs font-medium text-[var(--text-2)]">
-                New database name
+                {t("New database name")}
               </label>
               <input
                 autoFocus
@@ -568,8 +566,7 @@ export default function BackupsPage() {
                 className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] px-3 py-2.5 font-mono text-xs outline-none focus:border-[var(--accent)]/60"
               />
               <p className="mt-1 text-[10px] text-[var(--muted-3)]">
-                Must not already exist. Letters, numbers, underscores and dashes
-                only.
+                {t("Must not already exist. Letters, numbers, underscores and dashes only.")}
               </p>
             </div>
           </form>

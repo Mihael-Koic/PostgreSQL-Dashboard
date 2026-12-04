@@ -250,7 +250,7 @@ export default function SettingsPage() {
               </div>
             </Panel>
             <Panel>
-              <PanelHeader title={t("Language")} description="Croatian / English" actions={<Languages size={16} className="text-[var(--accent)]" />} />
+              <PanelHeader title={t("Language")} description={t("Croatian / English")} actions={<Languages size={16} className="text-[var(--accent)]" />} />
               <div className="p-5">
                 <div className="grid grid-cols-2 gap-3">
                   <button onClick={() => setLocale("en")} className={`rounded-2xl border p-4 text-sm font-semibold ${locale === "en" ? "border-[var(--accent)] bg-[var(--accent-muted)] text-[var(--accent)]" : "border-[var(--border)] text-[var(--fg-strong)] hover:bg-[var(--hover)]"}`}>English</button>
@@ -264,17 +264,17 @@ export default function SettingsPage() {
 
         {data && tab === "connection" && (
           <Panel>
-            <PanelHeader title={t("Connection")} description="Values from your current login session." actions={<Badge tone="neutral">{data.app.environment}</Badge>} />
+            <PanelHeader title={t("Connection")} description={t("Values from your current login session.")} actions={<Badge tone="neutral">{data.app.environment}</Badge>} />
             <div>
               <Row label={t("Host")} value={data.connection.host} />
               <Row label={t("Port")} value={data.connection.port} />
               <Row label={t("User")} value={data.connection.user} />
               <Row label={t("Database")} value={data.connection.database} />
-              <Row label={t("Password")} value={data.connection.passwordConfigured ? "•••••••• (configured)" : "not set"} />
+              <Row label={t("Password")} value={data.connection.passwordConfigured ? t("•••••••• (configured)") : t("not set")} />
               <Row label={t("SSL mode")} value={data.connection.sslMode ?? "default"} />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-4">
-              <p className="max-w-xl text-[10px] leading-relaxed text-[var(--muted)]">Connection passwords come from the login session. The environment viewer can reveal values stored on the server.</p>
+              <p className="max-w-xl text-[10px] leading-relaxed text-[var(--muted)]">{t("Connection passwords come from the login session. The environment viewer can reveal values stored on the server.")}</p>
               <button onClick={copyEnvTemplate} className="flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-[11px] text-[var(--text-2)] hover:bg-[var(--hover)]">
                 <Clipboard size={12} />{copied ? t("Copied!") : t("Copy .env template")}
               </button>
@@ -286,31 +286,31 @@ export default function SettingsPage() {
           <div className="space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard label={t("Version")} value={`v${data.server.serverVersion}`} detail={data.server.encoding} icon={Server} />
-              <StatCard label={t("Uptime")} value={formatDuration(data.server.uptimeSeconds)} detail={data.server.startedAt ? `Since ${formatDateTime(data.server.startedAt)}` : t("Unknown")} icon={Clock} />
-              <StatCard label="Database size" value={data.server.databaseSize} detail={data.server.database} icon={HardDrive} />
-              <StatCard label="Pool connections" value={`${data.pool.total}/${data.pool.max}`} detail={`${data.pool.idle} idle · ${data.pool.waiting} waiting`} icon={Activity} />
+              <StatCard label={t("Uptime")} value={formatDuration(data.server.uptimeSeconds)} detail={data.server.startedAt ? `${t("Since")} ${formatDateTime(data.server.startedAt, locale)}` : t("Unknown")} icon={Clock} />
+              <StatCard label={t("Database size")} value={data.server.databaseSize} detail={data.server.database} icon={HardDrive} />
+              <StatCard label={t("Pool connections")} value={`${data.pool.total}/${data.pool.max}`} detail={`${data.pool.idle} ${t("idle")} · ${data.pool.waiting} ${t("waiting")}`} icon={Activity} />
             </div>
             <Panel>
-              <PanelHeader title={t("Server")} description="Read-only values from current_setting()." actions={<Database size={16} className="text-[var(--muted)]" />} />
+              <PanelHeader title={t("Server")} description={t("Read-only values from current_setting().")} actions={<Database size={16} className="text-[var(--muted)]" />} />
               <div>
                 <Row label={t("Version")} value={data.server.version.split(",")[0]} />
-                <Row label="Timezone" value={data.server.timezone} />
-                <Row label="Max connections" value={formatNumber(data.server.maxConnections)} />
-                <Row label="Shared buffers" value={data.server.sharedBuffers} />
-                <Row label="Work mem" value={data.server.workMem} />
-                <Row label="Maintenance work mem" value={data.server.maintenanceWorkMem} />
-                <Row label="Statement timeout" value={data.server.statementTimeout} />
-                <Row label="Idle transaction timeout" value={data.server.idleInTransactionTimeout ?? "—"} />
-                <Row label="Default isolation" value={data.server.transactionIsolation} />
-                <Row label="SSL" value={data.server.ssl ?? "off"} />
+                <Row label={t("Timezone")} value={data.server.timezone} />
+                <Row label={t("Max connections")} value={formatNumber(data.server.maxConnections, locale)} />
+                <Row label={t("Shared buffers")} value={data.server.sharedBuffers} />
+                <Row label={t("Work mem")} value={data.server.workMem} />
+                <Row label={t("Maintenance work mem")} value={data.server.maintenanceWorkMem} />
+                <Row label={t("Statement timeout")} value={data.server.statementTimeout} />
+                <Row label={t("Idle transaction timeout")} value={data.server.idleInTransactionTimeout ?? "—"} />
+                <Row label={t("Default isolation")} value={data.server.transactionIsolation} />
+                <Row label={t("SSL")} value={data.server.ssl ?? "off"} />
               </div>
             </Panel>
             <Panel>
-              <PanelHeader title="Connection pool" description={`${poolUsage}% of the maximum in use`} actions={<Activity size={16} className="text-[var(--muted)]" />} />
+              <PanelHeader title={t("Connection pool")} description={t("{usage}% of the maximum in use", { usage: poolUsage })} actions={<Activity size={16} className="text-[var(--muted)]" />} />
               <div className="p-5">
                 <div className="mb-4 h-2 overflow-hidden rounded-full bg-[var(--hover)]"><div className="h-full rounded-full bg-[var(--accent)] transition-all" style={{ width: `${poolUsage}%` }} /></div>
                 <div className="grid grid-cols-2 gap-3 text-[11px] sm:grid-cols-4">
-                  {[{ label: "Total", value: data.pool.total }, { label: "Idle", value: data.pool.idle }, { label: "Waiting", value: data.pool.waiting }, { label: "Maximum", value: data.pool.max }].map((item) => (
+                  {[{ label: t("Total"), value: data.pool.total }, { label: t("Idle"), value: data.pool.idle }, { label: t("Waiting"), value: data.pool.waiting }, { label: t("Maximum"), value: data.pool.max }].map((item) => (
                     <div key={item.label} className="rounded-xl border border-[var(--border)] bg-[var(--panel-2)] px-3 py-2.5"><div className="text-[10px] text-[var(--muted)]">{item.label}</div><div className="mt-1 text-base font-semibold text-[var(--fg-strong)]">{item.value}</div></div>
                   ))}
                 </div>
@@ -322,24 +322,24 @@ export default function SettingsPage() {
         {data && tab === "application" && (
           <div className="space-y-5">
             <Panel>
-              <PanelHeader title={t("Application")} description="Next.js process runtime." actions={<Cpu size={16} className="text-[var(--muted)]" />} />
+              <PanelHeader title={t("Application")} description={t("Next.js process runtime.")} actions={<Cpu size={16} className="text-[var(--muted)]" />} />
               <div>
                 <Row label="Node.js" value={data.app.nodeVersion} />
-                <Row label="Platform" value={`${data.app.platform} · ${data.app.architecture}`} />
+                <Row label={t("Platform")} value={`${data.app.platform} · ${data.app.architecture}`} />
                 <Row label="Environment" value={data.app.environment} />
-                <Row label="Backup directory" value={data.app.backupDirectory} />
+                <Row label={t("Backup directory")} value={data.app.backupDirectory} />
               </div>
             </Panel>
             <Panel>
-              <PanelHeader title="Security reminders" description="This dashboard is a privileged tool. Treat it like a database console." />
+              <PanelHeader title={t("Security reminders")} description={t("This dashboard is a privileged tool. Treat it like a database console.")} />
               <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
                 {[
-                  { icon: KeyRound, title: "Protect sessions", body: "Set AUTH_SECRET before exposing the dashboard. The login cookie expires after 12 hours." },
-                  { icon: ShieldCheck, title: "Restrict network access", body: "Terminate TLS in a reverse proxy and bind the app to localhost or a private network when possible." },
-                  { icon: Terminal, title: "Use a dedicated role", body: "Prefer a role with only the privileges you need instead of the postgres superuser." },
+                  { icon: KeyRound, title: t("Protect sessions"), body: t("Set AUTH_SECRET before exposing the dashboard. The login cookie expires after 12 hours.") },
+                  { icon: ShieldCheck, title: t("Restrict network access"), body: t("Terminate TLS in a reverse proxy and bind the app to localhost or a private network when possible.") },
+                  { icon: Terminal, title: t("Use a dedicated role"), body: t("Prefer a role with only the privileges you need instead of the postgres superuser.") },
                 ].map((item) => { const Icon = item.icon; return (<div key={item.title} className="rounded-xl border border-[var(--border)] bg-[var(--panel-2)] p-4"><Icon size={17} className="mb-3 text-[var(--accent)]" /><div className="text-xs font-medium text-[var(--fg-strong)]">{item.title}</div><p className="mt-1 text-[11px] leading-relaxed text-[var(--muted)]">{item.body}</p></div>); })}
               </div>
-              <div className="flex items-center gap-2 border-t border-[var(--border)] px-5 py-3 text-[10px] text-[var(--muted)]"><Lock size={12} />Settings are read-only. Edit <code>.env.local</code> and restart the server to change them.</div>
+              <div className="flex items-center gap-2 border-t border-[var(--border)] px-5 py-3 text-[10px] text-[var(--muted)]"><Lock size={12} />{t("Settings are read-only. Edit")} <code>.env.local</code> {t("and restart the server to change them.")}</div>
             </Panel>
           </div>
         )}
@@ -348,14 +348,14 @@ export default function SettingsPage() {
           <Panel>
             <PanelHeader
               title={t("Environment file")}
-              description={env?.path ? `Read from ${env.path}` : "Configuration used by the dashboard server."}
+              description={env?.path ? `${t("Read from")} ${env.path}` : t("Configuration used by the dashboard server.")}
               actions={<div className="flex flex-wrap items-center gap-2">{env?.file && <Badge tone="neutral">{env.file}</Badge>}<button onClick={() => loadEnv(!env?.revealed)} disabled={envLoading || revealing || !env?.file} className="flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-[11px] text-[var(--text-2)] hover:bg-[var(--hover)] disabled:opacity-40">{env?.revealed ? <EyeOff size={12} /> : <Eye size={12} />}{revealing ? t("Loading...") : env?.revealed ? t("Hide values") : t("Show values")}</button><button onClick={() => loadEnv(env?.revealed ?? false)} disabled={envLoading || !env?.file} title={t("Reload environment file")} className="rounded-xl border border-[var(--border)] p-2 text-[var(--muted)] hover:bg-[var(--hover)] disabled:opacity-40"><RefreshCw size={12} className={envLoading ? "animate-spin" : ""} /></button></div>}
             />
             {envError && <div className="p-5"><Alert tone="error">{envError}</Alert></div>}
-            {!envLoading && !envError && !env?.file && <p className="p-5 text-xs text-[var(--muted)]">No <code>.env.local</code> or <code>.env</code> file was found in the server working directory.</p>}
+            {!envLoading && !envError && !env?.file && <p className="p-5 text-xs text-[var(--muted)]">{t("No environment files were found in the server working directory.")}</p>}
             {env?.file && (
               <>
-                {env.lines.some((line) => line.sensitive) && <div className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-3 text-[10px] text-[var(--muted)]"><Lock size={12} />Sensitive values are hidden until you choose Show values. Anyone who can read this page can see them.</div>}
+                {env.lines.some((line) => line.sensitive) && <div className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-3 text-[10px] text-[var(--muted)]"><Lock size={12} />{t("Sensitive values are hidden until you choose Show values.")} {t("Anyone who can read this page can see them.")}</div>}
                 <div className="overflow-x-auto bg-[var(--code-bg)] p-4 font-mono text-[11px] leading-6">
                   {env.lines.map((line, index) => {
                     if (line.type === "blank") return <div key={index}>&nbsp;</div>;
@@ -365,11 +365,11 @@ export default function SettingsPage() {
                 </div>
               </>
             )}
-            <div className="flex items-center gap-2 border-t border-[var(--border)] px-5 py-3 text-[10px] text-[var(--muted)]"><FileCode size={12} />Changes to the environment file require a server restart.</div>
+            <div className="flex items-center gap-2 border-t border-[var(--border)] px-5 py-3 text-[10px] text-[var(--muted)]"><FileCode size={12} />{t("Changes to the environment file require a server restart.")}</div>
           </Panel>
         )}
 
-        {loading && !data && <div className="flex items-center justify-center gap-3 py-24 text-xs text-[var(--muted)]"><RefreshCw size={16} className="animate-spin" />Loading settings...</div>}
+        {loading && !data && <div className="flex items-center justify-center gap-3 py-24 text-xs text-[var(--muted)]"><RefreshCw size={16} className="animate-spin" />{t("Loading settings...")}</div>}
       </div>
     </AppShell>
   );

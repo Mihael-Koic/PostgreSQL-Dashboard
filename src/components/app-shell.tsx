@@ -389,8 +389,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
                             <AlertTriangle size={14} />
                           </span>
                           <span className="min-w-0">
-                            <span className="block text-[11px] font-medium text-[var(--fg-strong)]">{issue.title}</span>
-                            <span className="mt-0.5 block text-[10px] leading-relaxed text-[var(--muted)]">{issue.detail}</span>
+                            <span className="block text-[11px] font-medium text-[var(--fg-strong)]">{t(issue.title)}</span>
+                            <span className="mt-0.5 block text-[10px] leading-relaxed text-[var(--muted)]">{t(issue.detail)}</span>
                           </span>
                         </Link>
                       ))}

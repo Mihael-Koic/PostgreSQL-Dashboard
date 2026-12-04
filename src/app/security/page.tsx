@@ -28,6 +28,7 @@ import {
   StatCard,
   TableSkeleton,
 } from "@/components/ui";
+import { useI18n } from "@/lib/i18n";
 
 type SecurityResponse = {
   success: boolean;
@@ -96,6 +97,7 @@ function enabled(value: string | null) {
 }
 
 export default function SecurityPage() {
+  const { t } = useI18n();
   const [data, setData] = useState<SecurityResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -112,21 +114,21 @@ export default function SecurityPage() {
       const result = (await response.json()) as SecurityResponse;
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not load security information.");
+        throw new Error(result.error || t("Could not load security information."));
       }
 
       setData(result);
     } catch (err) {
       setError(
         err instanceof Error
-          ? err.message
-          : "Could not load security information.",
+          ? t(err.message)
+          : t("Could not load security information."),
       );
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadSecurity();
@@ -139,8 +141,8 @@ export default function SecurityPage() {
     <AppShell>
       <div className="mx-auto max-w-[1500px] p-5 sm:p-8">
         <PageHeader
-          title="Security"
-          description="Encryption, authentication, row-level security and installed extensions."
+          title={t("Security")}
+          description={t("Encryption, authentication, row-level security and installed extensions.")}
           actions={
             <button
               onClick={() => loadSecurity(true)}
@@ -151,7 +153,7 @@ export default function SecurityPage() {
                 size={14}
                 className={refreshing ? "animate-spin" : ""}
               />
-              Refresh
+              {t("Refresh")}
             </button>
           }
         />
@@ -166,8 +168,8 @@ export default function SecurityPage() {
           <>
             <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard
-                label="Connection encryption"
-                value={loading ? "..." : data.connection.ssl ? "TLS" : "Plain"}
+                label={t("Connection encryption")}
+                value={loading ? "..." : data.connection.ssl ? "TLS" : t("Plain")}
                 detail={
                   data.connection.ssl
                     ? `${data.connection.tlsVersion ?? "TLS"}${
@@ -175,7 +177,7 @@ export default function SecurityPage() {
                           ? ` · ${data.connection.tlsBits} bits`
                           : ""
                       }`
-                    : "Traffic is not encrypted"
+                    : t("Traffic is not encrypted")
                 }
                 icon={data.connection.ssl ? Lock : LockOpen}
                 accent={
@@ -183,24 +185,24 @@ export default function SecurityPage() {
                 }
               />
               <StatCard
-                label="Superusers"
+                label={t("Superusers")}
                 value={loading ? "..." : data.roles.superusers}
-                detail={`${data.roles.total} non-system roles`}
+                detail={t("{count} non-system roles", { count: data.roles.total })}
                 icon={ShieldAlert}
                 accent={
                   data.roles.superusers > 0 ? "text-amber-400" : "text-[var(--accent)]"
                 }
               />
               <StatCard
-                label="Tables with RLS"
+                label={t("Tables with RLS")}
                 value={loading ? "..." : rlsTables.length}
-                detail={`${unprotectedTables.length} without row-level security`}
+                detail={t("{count} without row-level security", { count: unprotectedTables.length })}
                 icon={ShieldCheck}
               />
               <StatCard
-                label="Active connections"
+                label={t("Active connections")}
                 value={loading ? "..." : data.activity.active}
-                detail={`${data.activity.total} of ${data.settings.maxConnections} used`}
+                detail={t("{used} of {max} used", { used: data.activity.total, max: data.settings.maxConnections })}
                 icon={Activity}
               />
             </div>
@@ -208,11 +210,11 @@ export default function SecurityPage() {
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
               <Panel>
                 <PanelHeader
-                  title="Connection"
-                  description="How this dashboard is connected and what the server enforces."
+                  title={t("Connection")}
+                  description={t("How this dashboard is connected and what the server enforces.")}
                   actions={
                     <Badge tone={data.connection.ssl ? "green" : "amber"}>
-                      {data.connection.ssl ? "Encrypted" : "Unencrypted"}
+                      {data.connection.ssl ? t("Encrypted") : t("Unencrypted")}
                     </Badge>
                   }
                 />
@@ -220,32 +222,32 @@ export default function SecurityPage() {
                 <div className="divide-y divide-[var(--border-5)]">
                   {[
                     {
-                      label: "Server version",
+                      label: t("Server version"),
                       value: data.settings.serverVersion,
                       icon: Server,
                     },
                     {
-                      label: "Current database",
+                      label: t("Current database"),
                       value: data.settings.database,
                       icon: Database,
                     },
                     {
-                      label: "Connected as",
+                      label: t("Connected as"),
                       value: data.settings.currentUser,
                       icon: Users,
                     },
                     {
-                      label: "Password encryption",
+                      label: t("Password encryption"),
                       value: data.settings.passwordEncryption ?? "unknown",
                       icon: KeyRound,
                     },
                     {
-                      label: "TLS cipher",
+                      label: t("TLS cipher"),
                       value: data.connection.tlsCipher ?? "—",
                       icon: Lock,
                     },
                     {
-                      label: "Data directory",
+                      label: t("Data directory"),
                       value: data.settings.dataDirectory ?? "—",
                       icon: HardDrive,
                     },
@@ -273,29 +275,29 @@ export default function SecurityPage() {
 
               <Panel>
                 <PanelHeader
-                  title="Server hardening"
-                  description="Settings that affect auditing and access."
+                  title={t("Server hardening")}
+                  description={t("Settings that affect auditing and access.")}
                 />
 
                 <div className="divide-y divide-[var(--border-5)]">
                   {[
                     {
-                      label: "SSL enabled",
+                      label: t("SSL enabled"),
                       value: data.settings.ssl,
                       good: enabled(data.settings.ssl),
                     },
                     {
-                      label: "Log connections",
+                      label: t("Log connections"),
                       value: data.settings.logConnections,
                       good: enabled(data.settings.logConnections),
                     },
                     {
-                      label: "Log disconnections",
+                      label: t("Log disconnections"),
                       value: data.settings.logDisconnections,
                       good: enabled(data.settings.logDisconnections),
                     },
                     {
-                      label: "Log statements",
+                      label: t("Log statements"),
                       value: data.settings.logStatement,
                       good:
                         Boolean(data.settings.logStatement) &&
@@ -330,11 +332,11 @@ export default function SecurityPage() {
                   ))}
 
                   <div className="px-5 py-3.5 text-[11px] leading-relaxed text-[var(--muted-3)]">
-                    Hardening flags are read-only here. Change them in{" "}
+                    {t("Hardening flags are read-only here. Change them in")}{" "}
                     <code className="font-mono text-[var(--muted-2)]">
                       postgresql.conf
                     </code>{" "}
-                    and reload the server.
+                    {t("and reload the server.")}
                   </div>
                 </div>
               </Panel>
@@ -342,18 +344,18 @@ export default function SecurityPage() {
 
             <Panel className="mt-5">
               <PanelHeader
-                title="Row-level security"
-                description={`${rlsTables.length} of ${data.tables.length} tables have RLS enabled`}
+                title={t("Row-level security")}
+                description={t("{enabled} of {total} tables have RLS enabled", { enabled: rlsTables.length, total: data.tables.length })}
               />
 
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[700px] text-left text-xs">
                   <thead className="bg-[var(--row)] text-[var(--muted)]">
                     <tr>
-                      <th className="px-5 py-4 font-medium">Table</th>
+                      <th className="px-5 py-4 font-medium">{t("Table")}</th>
                       <th className="px-5 py-4 font-medium">RLS</th>
-                      <th className="px-5 py-4 font-medium">Force RLS</th>
-                      <th className="px-5 py-4 font-medium">Policies</th>
+                      <th className="px-5 py-4 font-medium">{t("Force RLS")}</th>
+                      <th className="px-5 py-4 font-medium">{t("Policies")}</th>
                     </tr>
                   </thead>
 
@@ -376,11 +378,11 @@ export default function SecurityPage() {
                             <Badge
                               tone={table.rls_enabled ? "green" : "neutral"}
                             >
-                              {table.rls_enabled ? "Enabled" : "Disabled"}
+                              {table.rls_enabled ? t("Enabled") : t("Disabled")}
                             </Badge>
                           </td>
                           <td className="px-5 py-3.5 text-[var(--muted-2)]">
-                            {table.force_rls ? "Yes" : "No"}
+                            {table.force_rls ? t("Yes") : t("No")}
                           </td>
                           <td className="px-5 py-3.5 text-[var(--muted-2)]">
                             {table.policies}
@@ -393,8 +395,8 @@ export default function SecurityPage() {
                         <td colSpan={4}>
                           <EmptyState
                             icon={ShieldCheck}
-                            title="No user tables found"
-                            description="Create a table to manage its row-level security."
+                            title={t("No user tables found")}
+                            description={t("Create a table to manage its row-level security.")}
                           />
                         </td>
                       </tr>
@@ -404,7 +406,7 @@ export default function SecurityPage() {
               </div>
 
               <div className="border-t border-[var(--border)] px-5 py-3 text-[11px] text-[var(--muted-3)]">
-                Enable RLS in the SQL Editor:{" "}
+                {t("Enable RLS in the SQL Editor:")}{" "}
                 <code className="font-mono text-[var(--muted-2)]">
                   ALTER TABLE schema.table ENABLE ROW LEVEL SECURITY;
                 </code>
@@ -414,15 +416,15 @@ export default function SecurityPage() {
             <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
               <Panel>
                 <PanelHeader
-                  title="Host-based authentication"
-                  description="Rules from pg_hba.conf, in match order."
+                  title={t("Host-based authentication")}
+                  description={t("Rules from pg_hba.conf, in match order.")}
                 />
 
                 {data.hbaError ? (
                   <div className="px-5 py-6 text-xs leading-relaxed text-[var(--muted)]">
                     <p className="mb-2 flex items-center gap-2 text-amber-300">
                       <FileWarning size={14} />
-                      Rules unavailable
+                      {t("Rules unavailable")}
                     </p>
                     {data.hbaError}
                   </div>
@@ -432,11 +434,11 @@ export default function SecurityPage() {
                       <thead className="bg-[var(--row)] text-[var(--muted)]">
                         <tr>
                           <th className="px-4 py-3 font-medium">#</th>
-                          <th className="px-4 py-3 font-medium">Type</th>
-                          <th className="px-4 py-3 font-medium">Database</th>
-                          <th className="px-4 py-3 font-medium">User</th>
-                          <th className="px-4 py-3 font-medium">Address</th>
-                          <th className="px-4 py-3 font-medium">Method</th>
+                          <th className="px-4 py-3 font-medium">{t("Type")}</th>
+                          <th className="px-4 py-3 font-medium">{t("Database")}</th>
+                          <th className="px-4 py-3 font-medium">{t("User")}</th>
+                          <th className="px-4 py-3 font-medium">{t("Address")}</th>
+                          <th className="px-4 py-3 font-medium">{t("Method")}</th>
                         </tr>
                       </thead>
 
@@ -450,10 +452,10 @@ export default function SecurityPage() {
                               {rule.type ?? "—"}
                             </td>
                             <td className="px-4 py-2.5 text-[var(--text-2)]">
-                              {joinList(rule.database)}
+                              {joinList(rule.database) === "all" ? t("all") : joinList(rule.database)}
                             </td>
                             <td className="px-4 py-2.5 text-[var(--text-2)]">
-                              {joinList(rule.user_name)}
+                              {joinList(rule.user_name) === "all" ? t("all") : joinList(rule.user_name)}
                             </td>
                             <td className="px-4 py-2.5 font-mono text-[var(--muted-2)]">
                               {rule.address ?? "—"}
@@ -480,8 +482,8 @@ export default function SecurityPage() {
                             <td colSpan={6}>
                               <EmptyState
                                 icon={FileWarning}
-                                title="No rules returned"
-                                description="pg_hba_file_rules is empty or not readable."
+                                title={t("No rules returned")}
+                                description={t("pg_hba_file_rules is empty or not readable.")}
                               />
                             </td>
                           </tr>
@@ -494,8 +496,8 @@ export default function SecurityPage() {
 
               <Panel>
                 <PanelHeader
-                  title="Extensions"
-                  description={`${data.extensions.length} installed in ${data.settings.database}`}
+                  title={t("Extensions")}
+                  description={t("{count} installed in {database}", { count: data.extensions.length, database: data.settings.database })}
                   actions={<Puzzle size={16} className="text-[var(--muted-3)]" />}
                 />
 
@@ -515,8 +517,8 @@ export default function SecurityPage() {
                   {data.extensions.length === 0 && (
                     <EmptyState
                       icon={Puzzle}
-                      title="No extensions"
-                      description="No extensions are installed in this database."
+                      title={t("No extensions")}
+                      description={t("No extensions are installed in this database.")}
                     />
                   )}
                 </div>
@@ -528,7 +530,7 @@ export default function SecurityPage() {
         {loading && !data && (
           <div className="flex items-center justify-center gap-3 py-24 text-xs text-[var(--muted)]">
             <RefreshCw size={16} className="animate-spin" />
-            Loading security information...
+            {t("Loading security information...")}
           </div>
         )}
       </div>

@@ -10,28 +10,37 @@ export function formatBytes(bytes: number | string | null | undefined) {
   return `${(value / 1024 ** 4).toFixed(2)} TB`;
 }
 
-export function formatNumber(value: number | string | null | undefined) {
+export function formatNumber(
+  value: number | string | null | undefined,
+  locale: "en" | "hr" = "en",
+) {
   const number = Number(value);
 
   if (!Number.isFinite(number)) return "—";
 
-  return new Intl.NumberFormat("en-US").format(number);
+  return new Intl.NumberFormat(locale === "hr" ? "hr-HR" : "en-US").format(number);
 }
 
-export function formatDateTime(value: string | Date | null | undefined) {
+export function formatDateTime(
+  value: string | Date | null | undefined,
+  locale: "en" | "hr" = "en",
+) {
   if (!value) return "—";
 
   const date = value instanceof Date ? value : new Date(value);
 
   if (Number.isNaN(date.getTime())) return "—";
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale === "hr" ? "hr-HR" : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);
 }
 
-export function formatRelativeTime(value: string | Date | null | undefined) {
+export function formatRelativeTime(
+  value: string | Date | null | undefined,
+  locale: "en" | "hr" = "en",
+) {
   if (!value) return "—";
 
   const date = value instanceof Date ? value : new Date(value);
@@ -41,7 +50,7 @@ export function formatRelativeTime(value: string | Date | null | undefined) {
   const seconds = Math.round((date.getTime() - Date.now()) / 1000);
   const absolute = Math.abs(seconds);
 
-  const formatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const formatter = new Intl.RelativeTimeFormat(locale === "hr" ? "hr-HR" : "en", { numeric: "auto" });
 
   if (absolute < 60) return formatter.format(seconds, "second");
   if (absolute < 3600) return formatter.format(Math.round(seconds / 60), "minute");
@@ -52,7 +61,7 @@ export function formatRelativeTime(value: string | Date | null | undefined) {
     return formatter.format(Math.round(seconds / 86400), "day");
   }
 
-  return formatDateTime(date);
+  return formatDateTime(date, locale);
 }
 
 export function formatDuration(seconds: number | null | undefined) {

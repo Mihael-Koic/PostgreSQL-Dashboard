@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Database, ShieldCheck } from "lucide-react";
-import LoginForm, { DemoButton } from "./login-form";
+import LoginForm, { DemoButton, LoginFooter, LoginNotice, LoginSubtitle } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -24,7 +24,7 @@ export default function LoginPage() {
           <div>
             <div className="text-base font-semibold">PostgreSQL Manager</div>
             <div className="text-xs text-[var(--muted)]">
-              Connect to your server to continue
+              <LoginSubtitle />
             </div>
             <DemoButton />
           </div>
@@ -33,7 +33,7 @@ export default function LoginPage() {
         <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-6 shadow-2xl">
           <div className="mb-5 flex items-center gap-2 rounded-md border border-[var(--accent)]/20 bg-[var(--accent)]/10 px-3 py-2.5 text-[11px] text-[var(--accent-soft)]">
             <ShieldCheck size={14} />
-            Administrator login — use your PostgreSQL role credentials.
+            <LoginNotice />
           </div>
 
           <LoginForm
@@ -48,7 +48,7 @@ export default function LoginPage() {
         </div>
 
         <p className="mt-5 text-center text-[11px] text-[var(--muted-3)]">
-          Self-hosted · Your data stays on your server
+          <LoginFooter />
         </p>
       </div>
     </div>

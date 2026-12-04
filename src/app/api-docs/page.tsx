@@ -309,7 +309,7 @@ export default function ApiDocsPage() {
   return (
     <AppShell>
       <div className="page-shell max-w-[1400px]">
-        <PageHeader title="API" description={t("Every dashboard feature is backed by a Next.js route handler that talks directly to PostgreSQL.")} actions={<Badge tone="green">Node runtime</Badge>} />
+        <PageHeader title="API" description={t("Every dashboard feature is backed by a Next.js route handler that talks directly to PostgreSQL.")} actions={<Badge tone="green">{t("Node runtime")}</Badge>} />
 
         <Panel className="mb-5">
           <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-3">
@@ -319,10 +319,10 @@ export default function ApiDocsPage() {
           </div>
         </Panel>
 
-        <div className="mb-5 rounded-2xl border border-[var(--border)] bg-[var(--accent-muted)] p-4 text-xs leading-relaxed text-[var(--fg-strong)]"><strong>{t("Keep this dashboard private.")}</strong> It exposes privileged operations such as DROP DATABASE, ALTER ROLE and arbitrary SQL. Log in first, keep the token secret, and terminate TLS in a reverse proxy before exposing the API to the internet.</div>
+        <div className="mb-5 rounded-2xl border border-[var(--border)] bg-[var(--accent-muted)] p-4 text-xs leading-relaxed text-[var(--fg-strong)]">{t("Keep this dashboard private.")} {t("It exposes privileged operations such as DROP DATABASE, ALTER ROLE and arbitrary SQL. Log in first, keep the token secret, and terminate TLS in a reverse proxy before exposing the API to the internet.")}</div>
 
         <section className="mb-8">
-          <div className="mb-4"><h2 className="text-lg font-semibold text-[var(--fg-strong)]">{t("Connect your applications")}</h2><p className="mt-1 text-xs text-[var(--muted)]">Working samples for iOS, Android, React and plain web. {activeHint}</p></div>
+          <div className="mb-4"><h2 className="text-lg font-semibold text-[var(--fg-strong)]">{t("Connect your applications")}</h2><p className="mt-1 text-xs text-[var(--muted)]">{t("Working samples for iOS, Android, React and plain web.")} {t(activeHint)}</p></div>
           <div className="mb-4 flex flex-wrap gap-2 border-b border-[var(--border)] pb-3">{platforms.map((platform) => { const Icon = platform.icon; return <button key={platform.id} onClick={() => setActivePlatform(platform.id)} className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${activePlatform === platform.id ? "bg-[var(--accent-muted)] text-[var(--accent)]" : "text-[var(--muted)] hover:bg-[var(--hover)]"}`}><Icon size={14} />{platform.name}</button>; })}</div>
           <Panel>
             <PanelHeader title={activeSample.title} description={activeSample.language} actions={<button onClick={() => copy(activePlatform, activeSample.code)} className="flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-[11px] text-[var(--text-2)] hover:bg-[var(--hover)]">{copied === activePlatform ? <Check size={12} /> : <Copy size={12} />}{t("Copy code")}</button>} />
@@ -330,14 +330,14 @@ export default function ApiDocsPage() {
           </Panel>
         </section>
 
-        <div className="mb-5 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 text-[11px] leading-relaxed text-[var(--muted)]"><strong className="text-[var(--text-2)]">CORS:</strong> native iOS/Android apps do not need CORS; browser apps should set <code>CORS_ORIGIN</code> to their origin. Browser-held administrator tokens are powerful—use a restricted read-only role or a server-side proxy for production. <strong className="text-[var(--text-2)]">{t("Token lifetime.")}</strong> Tokens expire after 12 hours.</div>
+        <div className="mb-5 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 text-[11px] leading-relaxed text-[var(--muted)]"><strong className="text-[var(--text-2)]">CORS:</strong> {t("Native iOS/Android apps do not need CORS; browser apps should set")} <code>CORS_ORIGIN</code> {t("to their origin. Browser-held administrator tokens are powerful—use a restricted read-only role or a server-side proxy for production.")} <strong className="text-[var(--text-2)]">{t("Token lifetime.")}</strong> {t("Tokens expire after 12 hours.")}</div>
 
         <div className="space-y-5">
           {endpointGroups.map((group) => { const Icon = group.icon; return (
             <Panel key={group.title}>
-              <PanelHeader title={group.title} description={`${group.endpoints.length} endpoint${group.endpoints.length === 1 ? "" : "s"}`} actions={<Icon size={17} className="text-[var(--muted)]" />} />
+              <PanelHeader title={t(group.title)} description={t("{count} {endpoints}", { count: group.endpoints.length, endpoints: group.endpoints.length === 1 ? t("endpoint") : t("endpoints") })} actions={<Icon size={17} className="text-[var(--muted)]" />} />
               <div className="divide-y divide-[var(--border)]">
-                {group.endpoints.map((endpoint) => <div key={`${endpoint.method}-${endpoint.path}`} className="p-5"><div className="flex flex-wrap items-center gap-3"><span className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold ${methodStyles[endpoint.method]}`}>{endpoint.method}</span><code className="break-all font-mono text-xs text-[var(--fg)]">{endpoint.path}</code></div><p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">{endpoint.description}</p>{endpoint.notes && <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">{endpoint.notes}</p>}{endpoint.request && <div className="mt-3"><div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">{t("Request")}</div><pre className="code-block">{endpoint.request}</pre></div>}{endpoint.response && <div className="mt-3"><div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">{t("Response")}</div><pre className="code-block">{endpoint.response}</pre></div>}</div>)}
+                {group.endpoints.map((endpoint) => <div key={`${endpoint.method}-${endpoint.path}`} className="p-5"><div className="flex flex-wrap items-center gap-3"><span className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold ${methodStyles[endpoint.method]}`}>{endpoint.method}</span><code className="break-all font-mono text-xs text-[var(--fg)]">{endpoint.path}</code></div><p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">{t(endpoint.description)}</p>{endpoint.notes && <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">{t(endpoint.notes)}</p>}{endpoint.request && <div className="mt-3"><div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">{t("Request")}</div><pre className="code-block">{endpoint.request}</pre></div>}{endpoint.response && <div className="mt-3"><div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">{t("Response")}</div><pre className="code-block">{endpoint.response}</pre></div>}</div>)}
               </div>
             </Panel>
           ); })}

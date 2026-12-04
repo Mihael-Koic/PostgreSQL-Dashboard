@@ -23,6 +23,7 @@ import {
   StatCard,
   TableSkeleton,
 } from "@/components/ui";
+import { useI18n } from "@/lib/i18n";
 
 type RoleInfo = {
   name: string;
@@ -71,6 +72,7 @@ function isSystemRole(name: string) {
 }
 
 function RoleAttributes({ role }: { role: RoleInfo }) {
+  const { t } = useI18n();
   const attributes = [
     role.superuser && { label: "SUPERUSER", tone: "red" as const },
     role.can_login && { label: "LOGIN", tone: "green" as const },
@@ -81,7 +83,7 @@ function RoleAttributes({ role }: { role: RoleInfo }) {
   ].filter(Boolean) as { label: string; tone: "red" | "green" | "blue" | "amber" }[];
 
   if (attributes.length === 0) {
-    return <span className="text-[11px] text-[var(--muted-3)]">No privileges</span>;
+    return <span className="text-[11px] text-[var(--muted-3)]">{t("No privileges")}</span>;
   }
 
   return (
@@ -96,6 +98,7 @@ function RoleAttributes({ role }: { role: RoleInfo }) {
 }
 
 export default function UsersPage() {
+  const { locale, t } = useI18n();
   const [roles, setRoles] = useState<RoleInfo[]>([]);
   const [currentUser, setCurrentUser] = useState("");
   const [isSuperuser, setIsSuperuser] = useState(false);
@@ -126,19 +129,19 @@ export default function UsersPage() {
       const result = (await response.json()) as RolesResponse;
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not load roles.");
+        throw new Error(result.error || t("Could not load roles."));
       }
 
       setRoles(result.roles);
       setCurrentUser(result.currentUser);
       setIsSuperuser(result.isSuperuser);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load roles.");
+      setError(err instanceof Error ? t(err.message) : t("Could not load roles."));
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadRoles();
@@ -181,15 +184,15 @@ export default function UsersPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not create role.");
+        throw new Error(result.error || t("Could not create role."));
       }
 
-      setMessage(result.message);
+      setMessage(t(result.message));
       setShowCreate(false);
       setForm(emptyForm);
       await loadRoles();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create role.");
+      setError(err instanceof Error ? t(err.message) : t("Could not create role."));
     } finally {
       setSaving(false);
     }
@@ -214,13 +217,13 @@ export default function UsersPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not update role.");
+        throw new Error(result.error || t("Could not update role."));
       }
 
-      setMessage(successMessage);
+      setMessage(t(successMessage));
       await loadRoles();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update role.");
+      setError(err instanceof Error ? t(err.message) : t("Could not update role."));
     } finally {
       setBusyRole(null);
     }
@@ -234,7 +237,7 @@ export default function UsersPage() {
     await updateRole(
       passwordRole,
       { password: newPassword },
-      `Password updated for "${passwordRole.name}".`,
+      t('Password updated for "{name}".', { name: passwordRole.name }),
     );
 
     setPasswordRole(null);
@@ -243,7 +246,7 @@ export default function UsersPage() {
 
   async function deleteRole(role: RoleInfo) {
     const confirmed = window.confirm(
-      `Delete role "${role.name}"?\n\nMake sure the role does not own database objects. This cannot be undone.`,
+      t('Delete role "{name}"?\n\nMake sure the role does not own database objects. This cannot be undone.', { name: role.name }),
     );
 
     if (!confirmed) return;
@@ -262,13 +265,13 @@ export default function UsersPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not delete role.");
+        throw new Error(result.error || t("Could not delete role."));
       }
 
-      setMessage(result.message);
+      setMessage(t(result.message));
       await loadRoles();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete role.");
+      setError(err instanceof Error ? t(err.message) : t("Could not delete role."));
     } finally {
       setBusyRole(null);
     }
@@ -278,7 +281,12 @@ export default function UsersPage() {
     updateRole(
       role,
       { canLogin: !role.can_login },
-      `Role "${role.name}" can ${role.can_login ? "no longer" : "now"} log in.`,
+      t(
+        role.can_login
+          ? 'Role "{name}" can no longer log in.'
+          : 'Role "{name}" can now log in.',
+        { name: role.name },
+      ),
     );
   }
 
@@ -286,8 +294,8 @@ export default function UsersPage() {
     <AppShell>
       <div className="mx-auto max-w-[1500px] p-5 sm:p-8">
         <PageHeader
-          title="Users & Roles"
-          description="Manage PostgreSQL login roles and their privileges."
+          title={t("Users & Roles")}
+          description={t("Manage PostgreSQL login roles and their privileges.")}
           actions={
             <>
               <button
@@ -299,7 +307,7 @@ export default function UsersPage() {
                   size={14}
                   className={refreshing ? "animate-spin" : ""}
                 />
-                Refresh
+                {t("Refresh")}
               </button>
 
               <button
@@ -312,7 +320,7 @@ export default function UsersPage() {
                 className="flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-contrast)] transition hover:bg-[var(--accent-hover)]"
               >
                 <Plus size={15} />
-                Create role
+                {t("Create role")}
               </button>
             </>
           }
@@ -332,43 +340,42 @@ export default function UsersPage() {
 
         {!isSuperuser && !loading && (
           <Alert tone="warning">
-            The dashboard role <strong>{currentUser}</strong> is not a
-            superuser. Some actions may be rejected by PostgreSQL.
+            {t("The dashboard role")} <strong>{currentUser}</strong> {t("is not a superuser. Some actions may be rejected by PostgreSQL.")}
           </Alert>
         )}
 
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            label="Total roles"
+            label={t("Total roles")}
             value={loading ? "..." : stats.total}
-            detail="Including system roles"
+            detail={t("Including system roles")}
             icon={Users}
           />
           <StatCard
-            label="Superusers"
+            label={t("Superusers")}
             value={loading ? "..." : stats.superusers}
-            detail="Full administrative access"
+            detail={t("Full administrative access")}
             icon={ShieldCheck}
             accent="text-red-400"
           />
           <StatCard
-            label="Login roles"
+            label={t("Login roles")}
             value={loading ? "..." : stats.login}
-            detail="Can open sessions"
+            detail={t("Can open sessions")}
             icon={UserCog}
           />
           <StatCard
-            label="No login"
+            label={t("No login")}
             value={loading ? "..." : stats.noLogin}
-            detail="Group / service roles"
+            detail={t("Group / service roles")}
             icon={KeyRound}
           />
         </div>
 
         <Panel>
           <PanelHeader
-            title="Roles"
-            description={`${filteredRoles.length} shown · connected as ${currentUser || "—"}`}
+            title={t("Roles")}
+            description={t("{count} shown · connected as {user}", { count: filteredRoles.length, user: currentUser || "—" })}
             actions={
               <div className="relative w-full sm:w-64">
                 <Search
@@ -378,7 +385,7 @@ export default function UsersPage() {
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search roles..."
+                  placeholder={t("Search roles...")}
                   className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] py-2 pl-9 pr-3 text-xs text-[var(--fg-strong)] outline-none placeholder:text-[var(--muted-3)] focus:border-[var(--accent)]/60"
                 />
               </div>
@@ -389,11 +396,11 @@ export default function UsersPage() {
             <table className="w-full min-w-[900px] text-left text-xs">
               <thead className="bg-[var(--row)] text-[var(--muted)]">
                 <tr>
-                  <th className="px-5 py-4 font-medium">Role</th>
-                  <th className="px-5 py-4 font-medium">Attributes</th>
-                  <th className="px-5 py-4 font-medium">Member of</th>
-                  <th className="px-5 py-4 font-medium">Connections</th>
-                  <th className="px-5 py-4 text-right font-medium">Actions</th>
+                  <th className="px-5 py-4 font-medium">{t("Role")}</th>
+                  <th className="px-5 py-4 font-medium">{t("Attributes")}</th>
+                  <th className="px-5 py-4 font-medium">{t("Member of")}</th>
+                  <th className="px-5 py-4 font-medium">{t("Connections")}</th>
+                  <th className="px-5 py-4 text-right font-medium">{t("Actions")}</th>
                 </tr>
               </thead>
 
@@ -435,16 +442,14 @@ export default function UsersPage() {
                                 {role.name}
                                 {role.name === currentUser && (
                                   <span className="ml-2 text-[10px] text-[var(--accent)]">
-                                    you
+                                    {t("you")}
                                   </span>
                                 )}
                               </div>
                               <div className="mt-0.5 text-[10px] text-[var(--muted-3)]">
-                                {role.can_login ? "Login role" : "Group role"}
+                                {role.can_login ? t("Login role") : t("Group role")}
                                 {role.valid_until &&
-                                  ` · valid until ${new Date(
-                                    role.valid_until,
-                                  ).toLocaleDateString()}`}
+                                  ` · ${t("valid until")} ${new Intl.DateTimeFormat(locale === "hr" ? "hr-HR" : "en-US").format(new Date(role.valid_until))}`}
                               </div>
                             </div>
                           </div>
@@ -473,7 +478,7 @@ export default function UsersPage() {
 
                         <td className="px-5 py-4 text-[var(--text-2)]">
                           {role.connection_limit === -1
-                            ? "Unlimited"
+                            ? t("Unlimited")
                             : role.connection_limit}
                         </td>
 
@@ -488,7 +493,7 @@ export default function UsersPage() {
                               }
                               className="rounded-md border border-[var(--border-2)] px-2.5 py-1.5 text-[10px] text-[var(--text-2)] transition hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-30"
                             >
-                              {role.can_login ? "Disable login" : "Enable login"}
+                              {role.can_login ? t("Disable login") : t("Enable login")}
                             </button>
 
                             <button
@@ -501,7 +506,7 @@ export default function UsersPage() {
                               }
                               className="rounded-md border border-[var(--border-2)] px-2.5 py-1.5 text-[10px] text-[var(--text-2)] transition hover:bg-[var(--hover)] disabled:cursor-not-allowed disabled:opacity-30"
                             >
-                              Password
+                              {t("Password")}
                             </button>
 
                             <button
@@ -511,8 +516,8 @@ export default function UsersPage() {
                               }
                               title={
                                 protectedRole
-                                  ? "System, superuser and current roles are protected"
-                                  : "Delete role"
+                                  ? t("System, superuser and current roles are protected")
+                                  : t("Delete role")
                               }
                               className="rounded-md border border-red-500/20 px-2.5 py-1.5 text-[10px] text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-30"
                             >
@@ -529,11 +534,11 @@ export default function UsersPage() {
                     <td colSpan={5}>
                       <EmptyState
                         icon={Users}
-                        title="No roles found"
+                        title={t("No roles found")}
                         description={
                           search
-                            ? "No role matches your search."
-                            : "No roles available."
+                            ? t("No role matches your search.")
+                            : t("No roles available.")
                         }
                       />
                     </td>
@@ -547,8 +552,8 @@ export default function UsersPage() {
 
       {showCreate && (
         <Modal
-          title="Create role"
-          description="Create a PostgreSQL role and choose its capabilities."
+          title={t("Create role")}
+          description={t("Create a PostgreSQL role and choose its capabilities.")}
           onClose={() => !saving && setShowCreate(false)}
           footer={
             <>
@@ -558,7 +563,7 @@ export default function UsersPage() {
                 disabled={saving}
                 className="rounded-md border border-[var(--border-2)] px-4 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--hover)] disabled:opacity-50"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="submit"
@@ -567,7 +572,7 @@ export default function UsersPage() {
                 className="flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-contrast)] transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
               >
                 <Plus size={14} />
-                {saving ? "Creating..." : "Create role"}
+                {saving ? t("Creating...") : t("Create role")}
               </button>
             </>
           }
@@ -575,7 +580,7 @@ export default function UsersPage() {
           <form id="create-role-form" onSubmit={createRole} className="space-y-4">
             <div>
               <label className="mb-2 block text-xs font-medium text-[var(--text-2)]">
-                Role name
+                {t("Role name")}
               </label>
               <input
                 autoFocus
@@ -592,9 +597,9 @@ export default function UsersPage() {
 
             <div>
               <label className="mb-2 block text-xs font-medium text-[var(--text-2)]">
-                Password{" "}
+                {t("Password")}{" "}
                 <span className="font-normal text-[var(--muted-3)]">
-                  (optional for non-login roles)
+                  {t("(optional for non-login roles)")}
                 </span>
               </label>
               <input
@@ -613,7 +618,7 @@ export default function UsersPage() {
 
             <div>
               <label className="mb-2 block text-xs font-medium text-[var(--text-2)]">
-                Connection limit
+                {t("Connection limit")}
               </label>
               <input
                 type="number"
@@ -629,7 +634,7 @@ export default function UsersPage() {
                 className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] px-3 py-2.5 text-xs outline-none focus:border-[var(--accent)]/60"
               />
               <p className="mt-1 text-[10px] text-[var(--muted-3)]">
-                Use -1 for unlimited connections.
+                {t("Use -1 for unlimited connections.")}
               </p>
             </div>
 
@@ -637,23 +642,23 @@ export default function UsersPage() {
               {[
                 {
                   key: "canLogin" as const,
-                  label: "Can log in",
-                  description: "Allow this role to open database sessions.",
+                  label: t("Can log in"),
+                  description: t("Allow this role to open database sessions."),
                 },
                 {
                   key: "createDb" as const,
-                  label: "Create databases",
-                  description: "Allow creating new databases.",
+                  label: t("Create databases"),
+                  description: t("Allow creating new databases."),
                 },
                 {
                   key: "createRole" as const,
-                  label: "Create roles",
-                  description: "Allow managing other roles.",
+                  label: t("Create roles"),
+                  description: t("Allow managing other roles."),
                 },
                 {
                   key: "superuser" as const,
-                  label: "Superuser",
-                  description: "Full access, bypasses every permission check.",
+                  label: t("Superuser"),
+                  description: t("Full access, bypasses every permission check."),
                 },
               ].map((option) => (
                 <label
@@ -688,8 +693,8 @@ export default function UsersPage() {
 
       {passwordRole && (
         <Modal
-          title={`Reset password · ${passwordRole.name}`}
-          description="The new password is sent directly to PostgreSQL and is never stored by the dashboard."
+          title={`${t("Reset password")} · ${passwordRole.name}`}
+          description={t("The new password is sent directly to PostgreSQL and is never stored by the dashboard.")}
           onClose={() => !busyRole && setPasswordRole(null)}
           footer={
             <>
@@ -699,7 +704,7 @@ export default function UsersPage() {
                 disabled={Boolean(busyRole)}
                 className="rounded-md border border-[var(--border-2)] px-4 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--hover)] disabled:opacity-50"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="submit"
@@ -707,7 +712,7 @@ export default function UsersPage() {
                 disabled={Boolean(busyRole) || !newPassword}
                 className="rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-contrast)] transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
               >
-                {busyRole ? "Saving..." : "Update password"}
+                {busyRole ? t("Saving...") : t("Update password")}
               </button>
             </>
           }
@@ -719,7 +724,7 @@ export default function UsersPage() {
           >
             <div>
               <label className="mb-2 block text-xs font-medium text-[var(--text-2)]">
-                New password
+                {t("New password")}
               </label>
               <input
                 autoFocus

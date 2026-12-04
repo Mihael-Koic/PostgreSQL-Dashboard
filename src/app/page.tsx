@@ -15,6 +15,7 @@ import {
   Zap,
 } from "lucide-react";
 import AppShell from "@/components/app-shell";
+import { useI18n } from "@/lib/i18n";
 
 type DashboardData = {
   success: boolean;
@@ -64,6 +65,7 @@ function formatUptime(seconds: number) {
 }
 
 export default function HomePage() {
+  const { t } = useI18n();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -84,7 +86,7 @@ export default function HomePage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Dashboard data could not be loaded.");
+        throw new Error(result.error || t("Dashboard data could not be loaded."));
       }
 
       setData(result);
@@ -93,13 +95,13 @@ export default function HomePage() {
       setError(
         err instanceof Error
           ? err.message
-          : "Could not connect to PostgreSQL."
+          : t("Could not connect to PostgreSQL.")
       );
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadDashboard();
@@ -127,10 +129,10 @@ export default function HomePage() {
           <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">
-                Dashboard
+                {t("Dashboard")}
               </h1>
               <p className="mt-1 text-sm text-[var(--muted)]">
-                Overview of your PostgreSQL server and databases.
+                {t("Overview of your PostgreSQL server and databases.")}
               </p>
             </div>
 
@@ -143,7 +145,7 @@ export default function HomePage() {
                 size={14}
                 className={refreshing ? "animate-spin" : ""}
               />
-              {refreshing ? "Refreshing..." : "Refresh"}
+              {refreshing ? t("Refreshing...") : t("Refresh")}
             </button>
           </div>
 
@@ -173,24 +175,24 @@ export default function HomePage() {
               }
             >
               {loading
-                ? "Checking connection"
+                ? t("Checking connection")
                 : error
-                  ? "Connection error"
+                  ? t("Connection error")
                   : data?.mode === "demo"
-                    ? "Interactive demo"
-                    : "PostgreSQL connected"}
+                    ? t("Interactive demo")
+                    : t("PostgreSQL connected")}
             </span>
 
             <span className="text-[var(--muted-3)]">•</span>
             <span className="text-[var(--muted)]">
-              {data?.mode === "demo" ? "Isolated sample data" : "Local development"}
+              {data?.mode === "demo" ? t("Isolated sample data") : t("Local development")}
             </span>
 
             {data && (
               <>
                 <span className="text-[var(--muted-3)]">•</span>
                 <span className="text-[var(--muted)]">
-                  Database: {data.server.database}
+                  {t("Database")}: {data.server.database}
                 </span>
               </>
             )}
@@ -198,13 +200,13 @@ export default function HomePage() {
 
           {error && (
             <div className="mb-6 rounded-lg border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
-              <div className="font-medium">Dashboard error</div>
+              <div className="font-medium">{t("Dashboard error")}</div>
               <p className="mt-1">{error}</p>
               <button
                 onClick={() => loadDashboard(true)}
                 className="mt-3 underline"
               >
-                Try again
+                {t("Try again")}
               </button>
             </div>
           )}
@@ -213,33 +215,33 @@ export default function HomePage() {
           <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
               {
-                label: "Databases",
+                label: t("Databases"),
                 value: data ? data.metrics.databases.toString() : loading ? "..." : "—",
-                detail: "Registered databases",
+                detail: t("Registered databases"),
                 icon: Database,
               },
               {
-                label: "Tables",
+                label: t("Tables"),
                 value: data ? data.metrics.tables.toString() : loading ? "..." : "—",
-                detail: "In selected database",
+                detail: t("In selected database"),
                 icon: Table2,
               },
               {
-                label: "Connections",
+                label: t("Connections"),
                 value: data ? data.metrics.connections.toString() : loading ? "..." : "—",
                 detail: data
-                  ? `${data.metrics.activeConnections} active connections`
-                  : "Current database",
+                  ? `${data.metrics.activeConnections} ${t("active connections")}`
+                  : t("Current database"),
                 icon: Activity,
               },
               {
-                label: "Storage",
+                label: t("Storage"),
                 value: data
                   ? formatBytes(data.metrics.storageBytes)
                   : loading
                     ? "..."
                     : "—",
-                detail: "Total database storage",
+                detail: t("Total database storage"),
                 icon: HardDrive,
               },
             ].map((card) => {
@@ -274,11 +276,11 @@ export default function HomePage() {
             <section className="rounded-lg border border-[var(--border)] bg-[var(--panel)] xl:col-span-2">
               <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
                 <div>
-                  <h2 className="text-sm font-semibold">Server status</h2>
+                  <h2 className="text-sm font-semibold">{t("Server status")}</h2>
                   <p className="mt-1 text-xs text-[var(--muted)]">
                     {data?.mode === "demo"
-                      ? "Sample PostgreSQL instance information"
-                      : "PostgreSQL instance information"}
+                      ? t("Sample PostgreSQL instance information")
+                      : t("PostgreSQL instance information")}
                   </p>
                 </div>
 
@@ -289,11 +291,11 @@ export default function HomePage() {
 
               <div className="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2">
                 {[
-                  ["Server", data?.server.host || "postgres-db"],
-                  ["Port", String(data?.server.port || 5432)],
-                  ["Engine", "PostgreSQL"],
-                  ["Version", data?.server.version || "—"],
-                  ["Database", data?.server.database || "—"],
+                  [t("Server"), data?.server.host || "postgres-db"],
+                  [t("Port"), String(data?.server.port || 5432)],
+                  [t("Engine"), "PostgreSQL"],
+                  [t("Version"), data?.server.version || "—"],
+                  [t("Database"), data?.server.database || "—"],
                   [
                     "Uptime",
                     data ? formatUptime(data.server.uptimeSeconds) : "—",
@@ -304,7 +306,7 @@ export default function HomePage() {
                       {label}
                     </div>
                     <div className="break-all text-sm font-medium">
-                      {loading ? "Loading..." : value}
+                      {loading ? t("Loading...") : value}
                     </div>
                   </div>
                 ))}
@@ -321,21 +323,21 @@ export default function HomePage() {
                 <div>
                   <div className="text-xs font-medium">
                     {loading
-                      ? "Connecting to PostgreSQL..."
+                      ? t("Connecting to PostgreSQL...")
                       : error
-                        ? "PostgreSQL connection failed"
+                        ? t("PostgreSQL connection failed")
                         : data?.mode === "demo"
-                          ? "Demo environment ready"
-                          : "PostgreSQL connection established"}
+                          ? t("Demo environment ready")
+                          : t("PostgreSQL connection established")}
                   </div>
 
                   <p className="mt-1 text-[11px] text-[var(--muted-2)]">
                     {error ||
                       (data?.mode === "demo"
-                        ? "This interactive sandbox uses isolated sample data. No PostgreSQL server is connected."
+                        ? t("This interactive sandbox uses isolated sample data. No PostgreSQL server is connected.")
                         : data
-                          ? `Connected to ${data.server.database}. Server information loaded successfully.`
-                          : "Waiting for server information.")}
+                          ? t("Connected to {database}. Server information loaded successfully.", { database: data.server.database })
+                          : t("Waiting for server information."))}
                   </p>
                 </div>
               </div>
@@ -344,9 +346,9 @@ export default function HomePage() {
             {/* CONNECTION POOL */}
             <section className="rounded-lg border border-[var(--border)] bg-[var(--panel)]">
               <div className="border-b border-[var(--border)] px-5 py-4">
-                <h2 className="text-sm font-semibold">Connections</h2>
+                <h2 className="text-sm font-semibold">{t("Connections")}</h2>
                 <p className="mt-1 text-xs text-[var(--muted)]">
-                  Current database activity
+                  {t("Current database activity")}
                 </p>
               </div>
 
@@ -356,7 +358,7 @@ export default function HomePage() {
                     {data?.metrics.connections ?? "—"}
                   </span>
                   <span className="text-xs text-[var(--muted)]">
-                    / {data?.server.maxConnections ?? "—"} max
+                    / {data?.server.maxConnections ?? "—"} {t("max")}
                   </span>
                 </div>
 
@@ -369,21 +371,21 @@ export default function HomePage() {
 
                 <div className="mt-5 space-y-4">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[var(--muted-2)]">Active</span>
+                    <span className="text-[var(--muted-2)]">{t("Active")}</span>
                     <span className="font-medium text-[var(--accent)]">
                       {data?.metrics.activeConnections ?? "—"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[var(--muted-2)]">Idle</span>
+                    <span className="text-[var(--muted-2)]">{t("Idle")}</span>
                     <span className="font-medium">
                       {data?.metrics.idleConnections ?? "—"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[var(--muted-2)]">Usage</span>
+                    <span className="text-[var(--muted-2)]">{t("Usage")}</span>
                     <span className="font-medium">
                       {data
                         ? `${connectionPercentage.toFixed(1)}%`
@@ -399,9 +401,9 @@ export default function HomePage() {
           <section className="mb-6 rounded-lg border border-[var(--border)] bg-[var(--panel)]">
             <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
               <div>
-                <h2 className="text-sm font-semibold">Largest tables</h2>
+                <h2 className="text-sm font-semibold">{t("Largest tables")}</h2>
                 <p className="mt-1 text-xs text-[var(--muted)]">
-                  Tables using the most storage in the current database
+                  {t("Tables using the most storage in the current database")}
                 </p>
               </div>
 
@@ -409,7 +411,7 @@ export default function HomePage() {
                 href="/table-editor"
                 className="flex items-center gap-1 text-xs text-[var(--accent)] hover:underline"
               >
-                Table Editor
+                {t("Table Editor")}
                 <ArrowUpRight size={14} />
               </a>
             </div>
@@ -418,10 +420,10 @@ export default function HomePage() {
               <table className="w-full text-left text-sm">
                 <thead className="bg-[var(--row)] text-xs text-[var(--muted)]">
                   <tr>
-                    <th className="px-5 py-3 font-medium">Table</th>
-                    <th className="px-5 py-3 font-medium">Schema</th>
-                    <th className="px-5 py-3 font-medium">Size</th>
-                    <th className="px-5 py-3 font-medium">Storage</th>
+                    <th className="px-5 py-3 font-medium">{t("Table")}</th>
+                    <th className="px-5 py-3 font-medium">{t("Schema")}</th>
+                    <th className="px-5 py-3 font-medium">{t("Size")}</th>
+                    <th className="px-5 py-3 font-medium">{t("Storage")}</th>
                   </tr>
                 </thead>
 
@@ -458,7 +460,7 @@ export default function HomePage() {
                         colSpan={4}
                         className="px-5 py-10 text-center text-sm text-[var(--muted)]"
                       >
-                        No tables found in this database.
+                        {t("No tables found in this database.")}
                       </td>
                     </tr>
                   )}
@@ -469,7 +471,7 @@ export default function HomePage() {
                         colSpan={4}
                         className="px-5 py-10 text-center text-[var(--muted)]"
                       >
-                        Loading tables...
+                        {t("Loading tables...")}
                       </td>
                     </tr>
                   )}
@@ -481,35 +483,35 @@ export default function HomePage() {
           {/* QUICK ACTIONS */}
           <section className="rounded-lg border border-[var(--border)] bg-[var(--panel)]">
             <div className="border-b border-[var(--border)] px-5 py-4">
-              <h2 className="text-sm font-semibold">Quick actions</h2>
+              <h2 className="text-sm font-semibold">{t("Quick actions")}</h2>
               <p className="mt-1 text-xs text-[var(--muted)]">
-                Quickly access your database tools
+                {t("Quickly access your database tools")}
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">
               {[
                 {
-                  name: "Browse tables",
-                  description: "Explore your database tables",
+                  name: t("Browse tables"),
+                  description: t("Explore your database tables"),
                   icon: Table2,
                   href: "/table-editor",
                 },
                 {
-                  name: "SQL Editor",
-                  description: "Write and execute SQL queries",
+                  name: t("SQL Editor"),
+                  description: t("Write and execute SQL queries"),
                   icon: Code2,
                   href: "/sql-editor",
                 },
                 {
-                  name: "API",
-                  description: "Explore API endpoints",
+                  name: t("API"),
+                  description: t("Explore API endpoints"),
                   icon: Network,
                   href: "/api-docs",
                 },
                 {
-                  name: "Settings",
-                  description: "Manage application settings",
+                  name: t("Settings"),
+                  description: t("Manage application settings"),
                   icon: Settings,
                   href: "/settings",
                 },
@@ -547,15 +549,15 @@ export default function HomePage() {
           <div className="mt-7 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[var(--muted-3)]">
             <span className="flex items-center gap-2">
               <Zap size={13} />
-              PostgreSQL Manager
+              {t("PostgreSQL Manager")}
             </span>
 
             <span>
               {data?.mode === "demo"
-                ? "Interactive sample data"
+                ? t("Interactive sample data")
                 : data
                   ? `PostgreSQL ${data.server.version}`
-                  : "Waiting for server"}
+                  : t("Waiting for server")}
             </span>
           </div>
         </div>

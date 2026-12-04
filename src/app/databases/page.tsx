@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 type DatabaseInfo = {
   name: string;
@@ -23,6 +24,7 @@ type DatabaseInfo = {
 };
 
 export default function DatabasesPage() {
+  const { t } = useI18n();
   const [databases, setDatabases] = useState<DatabaseInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -47,19 +49,19 @@ export default function DatabasesPage() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || "Ne mogu učitati baze podataka.");
+        throw new Error(data.error || t("Could not load databases."));
       }
 
       setDatabases(data.databases);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Dogodila se nepoznata greška.",
+        err instanceof Error ? t(err.message) : t("An unexpected error occurred."),
       );
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadDatabases();
@@ -110,7 +112,7 @@ export default function DatabasesPage() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || "Stvaranje baze nije uspjelo.");
+        throw new Error(data.error || t("Could not create database."));
       }
 
       setMessage(data.message);
@@ -119,7 +121,7 @@ export default function DatabasesPage() {
       await loadDatabases();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Dogodila se nepoznata greška.",
+        err instanceof Error ? t(err.message) : t("An unexpected error occurred."),
       );
     } finally {
       setCreating(false);
@@ -128,7 +130,7 @@ export default function DatabasesPage() {
 
   async function deleteDatabase(name: string) {
     const confirmed = window.confirm(
-      `Želiš li zaista obrisati bazu "${name}"?\n\nSvi podaci u toj bazi bit će trajno izgubljeni.`,
+      t('Delete database "{name}"?\n\nAll data in this database will be permanently lost.', { name }),
     );
 
     if (!confirmed) return;
@@ -147,14 +149,14 @@ export default function DatabasesPage() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || "Brisanje baze nije uspjelo.");
+        throw new Error(data.error || t("Could not delete database."));
       }
 
       setMessage(data.message);
       await loadDatabases();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Dogodila se nepoznata greška.",
+        err instanceof Error ? t(err.message) : t("An unexpected error occurred."),
       );
     } finally {
       setDeleting(null);
@@ -167,10 +169,10 @@ export default function DatabasesPage() {
         <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
-              Databases
+              {t("Databases")}
             </h1>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Pregled i upravljanje PostgreSQL bazama podataka.
+              {t("View and manage PostgreSQL databases.")}
             </p>
           </div>
 
@@ -184,7 +186,7 @@ export default function DatabasesPage() {
                 size={14}
                 className={refreshing ? "animate-spin" : ""}
               />
-              Refresh
+              {t("Refresh")}
             </button>
 
             <button
@@ -196,7 +198,7 @@ export default function DatabasesPage() {
               className="flex items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-contrast)] transition hover:bg-[var(--accent-hover)]"
             >
               <Plus size={15} />
-              Create database
+              {t("Create database")}
             </button>
           </div>
         </div>
@@ -208,7 +210,7 @@ export default function DatabasesPage() {
             <button
               onClick={() => setError("")}
               className="ml-auto"
-              aria-label="Zatvori grešku"
+              aria-label={t("Close error")}
             >
               <X size={16} />
             </button>
@@ -222,7 +224,7 @@ export default function DatabasesPage() {
             <button
               onClick={() => setMessage("")}
               className="ml-auto"
-              aria-label="Zatvori obavijest"
+              aria-label={t("Close notification")}
             >
               <X size={16} />
             </button>
@@ -232,27 +234,27 @@ export default function DatabasesPage() {
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-5">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs text-[var(--muted)]">Total databases</span>
+              <span className="text-xs text-[var(--muted)]">{t("Total databases")}</span>
               <Database size={18} className="text-[var(--accent)]" />
             </div>
             <div className="text-2xl font-semibold tabular-nums">
               {loading ? "..." : databases.length}
             </div>
             <p className="mt-1 text-xs text-[var(--muted-3)]">
-              Databases on this PostgreSQL server
+              {t("Databases on this PostgreSQL server")}
             </p>
           </div>
 
           <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-5">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs text-[var(--muted)]">Total storage</span>
+              <span className="text-xs text-[var(--muted)]">{t("Total storage")}</span>
               <HardDrive size={18} className="text-[var(--accent)]" />
             </div>
             <div className="text-2xl font-semibold tabular-nums">
               {loading ? "..." : formatBytes(totalSize)}
             </div>
             <p className="mt-1 text-xs text-[var(--muted-3)]">
-              Combined database size
+              {t("Combined database size")}
             </p>
           </div>
         </div>
@@ -260,9 +262,9 @@ export default function DatabasesPage() {
         <section className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--panel)]">
           <div className="flex flex-col justify-between gap-4 border-b border-[var(--border)] p-5 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-sm font-semibold">All databases</h2>
+              <h2 className="text-sm font-semibold">{t("All databases")}</h2>
               <p className="mt-1 text-xs text-[var(--muted)]">
-                Popis baza na povezanom PostgreSQL serveru.
+                {t("List of databases on the connected PostgreSQL server.")}
               </p>
             </div>
 
@@ -274,7 +276,7 @@ export default function DatabasesPage() {
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search databases..."
+                placeholder={t("Search databases...")}
                 className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] py-2.5 pl-9 pr-3 text-xs text-[var(--fg-strong)] outline-none placeholder:text-[var(--muted-3)] focus:border-[var(--accent)]/60"
               />
             </div>
@@ -284,10 +286,10 @@ export default function DatabasesPage() {
             <table className="w-full min-w-[600px] text-left text-xs">
               <thead className="bg-[var(--row)] text-[var(--muted)]">
                 <tr>
-                  <th className="px-5 py-4 font-medium">Database name</th>
-                  <th className="px-5 py-4 font-medium">Size</th>
-                  <th className="px-5 py-4 font-medium">Connections</th>
-                  <th className="px-5 py-4 text-right font-medium">Actions</th>
+                  <th className="px-5 py-4 font-medium">{t("Database name")}</th>
+                  <th className="px-5 py-4 font-medium">{t("Size")}</th>
+                  <th className="px-5 py-4 font-medium">{t("Connections")}</th>
+                  <th className="px-5 py-4 text-right font-medium">{t("Actions")}</th>
                 </tr>
               </thead>
 
@@ -298,7 +300,7 @@ export default function DatabasesPage() {
                       colSpan={4}
                       className="px-5 py-12 text-center text-[var(--muted)]"
                     >
-                      Loading databases...
+                      {t("Loading databases...")}
                     </td>
                   </tr>
                 )}
@@ -319,7 +321,7 @@ export default function DatabasesPage() {
                               {database.name}
                             </div>
                             <div className="mt-1 text-[10px] text-[var(--muted-3)]">
-                              PostgreSQL database
+                              {t("PostgreSQL database")}
                             </div>
                           </div>
                         </div>
@@ -344,7 +346,7 @@ export default function DatabasesPage() {
                                 : "bg-[var(--muted-3)]"
                             }`}
                           />
-                          {database.allow_connections ? "Allowed" : "Disabled"}
+                          {database.allow_connections ? t("Allowed") : t("Disabled")}
                         </span>
                       </td>
 
@@ -361,15 +363,15 @@ export default function DatabasesPage() {
                             ["postgres", "template0", "template1"].includes(
                               database.name,
                             )
-                              ? "System database"
-                              : "Delete database"
+                              ? t("System database")
+                              : t("Delete database")
                           }
                           className="inline-flex items-center gap-2 rounded-md border border-red-500/20 px-3 py-2 text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-30"
                         >
                           <Trash2 size={13} />
                           {deleting === database.name
-                            ? "Deleting..."
-                            : "Delete"}
+                            ? t("Deleting...")
+                            : t("Delete")}
                         </button>
                       </td>
                     </tr>
@@ -382,8 +384,8 @@ export default function DatabasesPage() {
                       className="px-5 py-12 text-center text-[var(--muted)]"
                     >
                       {search
-                        ? "Nema baza koje odgovaraju pretraživanju."
-                        : "Nema pronađenih baza podataka."}
+                        ? t("No databases match your search.")
+                        : t("No databases found.")}
                     </td>
                   </tr>
                 )}
@@ -392,7 +394,7 @@ export default function DatabasesPage() {
           </div>
 
           <div className="border-t border-[var(--border)] px-5 py-3 text-[11px] text-[var(--muted-3)]">
-            Prikazano {filteredDatabases.length} od {databases.length} baza
+            {t("Showing {filtered} of {total} databases", { filtered: filteredDatabases.length, total: databases.length })}
           </div>
         </section>
       </div>
@@ -402,16 +404,16 @@ export default function DatabasesPage() {
           <div className="w-full max-w-md rounded-xl border border-[var(--border-2)] bg-[var(--panel)] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border)] p-5">
               <div>
-                <h2 className="text-base font-semibold">Create database</h2>
+                <h2 className="text-base font-semibold">{t("Create database")}</h2>
                 <p className="mt-1 text-xs text-[var(--muted)]">
-                  Kreiraj novu PostgreSQL bazu.
+                  {t("Create a new PostgreSQL database.")}
                 </p>
               </div>
               <button
                 onClick={() => setShowCreate(false)}
                 disabled={creating}
                 className="text-[var(--muted)] transition hover:text-[var(--fg-strong)]"
-                aria-label="Zatvori prozor"
+                aria-label={t("Close dialog")}
               >
                 <X size={19} />
               </button>
@@ -422,7 +424,7 @@ export default function DatabasesPage() {
                 htmlFor="database-name"
                 className="mb-2 block text-xs font-medium text-[var(--text-2)]"
               >
-                Database name
+                {t("Database name")}
               </label>
               <input
                 id="database-name"
@@ -435,8 +437,7 @@ export default function DatabasesPage() {
                 className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] px-3 py-3 text-sm text-[var(--fg-strong)] outline-none placeholder:text-[var(--muted-3)] focus:border-[var(--accent)]/60"
               />
               <p className="mt-2 text-[11px] text-[var(--muted-3)]">
-                Koristi slova, brojeve, _ ili -. Naziv mora početi slovom ili
-                donjom crtom.
+                {t("Use letters, numbers, _ or -. The name must start with a letter or underscore.")}
               </p>
 
               <div className="mt-6 flex justify-end gap-3">
@@ -446,7 +447,7 @@ export default function DatabasesPage() {
                   disabled={creating}
                   className="rounded-md border border-[var(--border-2)] px-4 py-2.5 text-xs text-[var(--text-2)] transition hover:bg-[var(--hover)]"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button
                   type="submit"
@@ -454,7 +455,7 @@ export default function DatabasesPage() {
                   className="flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-contrast)] transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
                 >
                   <Plus size={14} />
-                  {creating ? "Creating..." : "Create database"}
+                  {creating ? t("Creating...") : t("Create database")}
                 </button>
               </div>
             </form>

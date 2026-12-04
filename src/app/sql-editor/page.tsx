@@ -29,6 +29,7 @@ import {
   PanelHeader,
 } from "@/components/ui";
 import { downloadTextFile, toCsvValue } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 type DatabaseInfo = {
   name: string;
@@ -169,6 +170,7 @@ function formatCell(value: unknown) {
 }
 
 export default function SqlEditorPage() {
+  const { locale, t } = useI18n();
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const [databases, setDatabases] = useState<DatabaseInfo[]>([]);
   const [database, setDatabase] = useState("postgres");
@@ -195,7 +197,7 @@ export default function SqlEditorPage() {
       );
 
       if (!result.success) {
-        throw new Error(result.error || "Could not load databases.");
+        throw new Error(result.error || t("Could not load databases."));
       }
 
       const list: DatabaseInfo[] = result.databases || [];
@@ -211,12 +213,12 @@ export default function SqlEditorPage() {
       });
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not load databases.",
+        err instanceof Error ? t(err.message) : t("Could not load databases."),
       );
     } finally {
       setLoadingDatabases(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadDatabases();
@@ -283,16 +285,16 @@ export default function SqlEditorPage() {
       const result = (await res.json()) as SqlResponse;
 
       if (!res.ok || !result.success) {
-        throw new Error(result.error || "SQL execution failed.");
+        throw new Error(result.error || t("SQL execution failed."));
       }
 
       setResponse(result);
       setActiveResult(0);
       setMessage(
-        `Query executed in ${result.executionTime} ms · ${result.results.reduce(
-          (total, item) => total + (item.rowCount ?? 0),
-          0,
-        )} rows affected/returned`,
+        t("Query executed in {time} ms · {rows} rows affected/returned", {
+          time: result.executionTime,
+          rows: result.results.reduce((total, item) => total + (item.rowCount ?? 0), 0),
+        }),
       );
       rememberQuery({
         sql: trimmed,
@@ -302,7 +304,7 @@ export default function SqlEditorPage() {
       });
     } catch (err) {
       setResponse(null);
-      setError(err instanceof Error ? err.message : "SQL execution failed.");
+      setError(err instanceof Error ? t(err.message) : t("SQL execution failed."));
       rememberQuery({
         sql: trimmed,
         database,
@@ -348,8 +350,8 @@ export default function SqlEditorPage() {
     <AppShell>
       <div className="mx-auto max-w-[1500px] p-5 sm:p-8">
         <PageHeader
-          title="SQL Editor"
-          description="Build tables, change schemas, manage data and run PostgreSQL statements."
+          title={t("SQL Editor")}
+          description={t("Build tables, change schemas, manage data and run PostgreSQL statements.")}
           actions={
             <>
               <select
@@ -378,7 +380,7 @@ export default function SqlEditorPage() {
                   className={running ? "animate-spin" : "hidden"}
                 />
                 <Play size={14} className={running ? "hidden" : ""} />
-                {running ? "Running..." : hasSelection ? "Run selection" : "Run SQL"}
+                {running ? t("Running...") : hasSelection ? t("Run selection") : t("Run SQL")}
               </button>
             </>
           }
@@ -386,7 +388,7 @@ export default function SqlEditorPage() {
 
         {error && (
           <Alert tone="error" onClose={() => setError("")}>
-            <div className="font-medium">Query failed</div>
+            <div className="font-medium">{t("Query failed")}</div>
             <p className="mt-1 whitespace-pre-wrap break-words">{error}</p>
           </Alert>
         )}
@@ -399,19 +401,19 @@ export default function SqlEditorPage() {
 
         <Panel className="min-w-0 overflow-hidden">
           <PanelHeader
-            title="SQL workspace"
-            description={`${database} · ${sql.length} characters · ${sql.split("\n").length} lines`}
+            title={t("SQL workspace")}
+            description={t("{database} · {characters} characters · {lines} lines", { database, characters: sql.length, lines: sql.split("\n").length })}
             actions={
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  title="Open SQL recipes"
-                  aria-label="Open SQL recipes"
+                  title={t("Open SQL recipes")}
+                  aria-label={t("Open SQL recipes")}
                   onClick={() => setRecipesOpen(true)}
                   className="flex items-center gap-1.5 rounded-md border border-[var(--border-2)] px-2.5 py-2 text-[11px] text-[var(--text-2)] hover:bg-[var(--hover)]"
                 >
                   <CircleHelp size={14} />
-                  <span className="hidden sm:inline">SQL recipes</span>
+                  <span className="hidden sm:inline">{t("SQL recipes")}</span>
                 </button>
                 <button
                   onClick={() => {
@@ -422,7 +424,7 @@ export default function SqlEditorPage() {
                   className="flex items-center gap-1.5 rounded-md border border-[var(--border-2)] px-2.5 py-2 text-[11px] text-[var(--muted)] hover:bg-[var(--hover)] disabled:opacity-40"
                 >
                   <Trash2 size={12} />
-                  Clear
+                  {t("Clear")}
                 </button>
               </div>
             }
@@ -462,8 +464,8 @@ export default function SqlEditorPage() {
                   }
                 }}
                 spellCheck={false}
-                aria-label="SQL query editor"
-                placeholder="-- Write PostgreSQL here"
+                aria-label={t("SQL query editor")}
+                placeholder={t("-- Write PostgreSQL here")}
                 className="sql-editor block max-h-[36rem] border-0 bg-transparent text-[var(--fg)] outline-none placeholder:text-[var(--muted-3)] focus:border-0"
               />
             </div>
@@ -472,13 +474,13 @@ export default function SqlEditorPage() {
               <span className="flex items-center gap-1.5">
                 <Braces size={13} />
                 {hasSelection
-                  ? "Selected SQL will run"
-                  : "Select statements to run only that section"}
-                <span className="hidden sm:inline">· Cmd/Ctrl + Enter</span>
+                  ? t("Selected SQL will run")
+                  : t("Select statements to run only that section")}
+                <span className="hidden sm:inline">{t("· Cmd/Ctrl + Enter")}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <Clock size={12} />
-                15s timeout · up to 100,000 characters
+                {t("15s timeout · up to 100,000 characters")}
               </span>
             </div>
           </div>
@@ -486,8 +488,7 @@ export default function SqlEditorPage() {
           <div className="flex items-start gap-2.5 border-t border-amber-500/15 bg-amber-500/[0.04] px-4 py-3 text-[11px] leading-5 text-[var(--muted)] sm:px-5">
             <ShieldAlert size={15} className="mt-0.5 shrink-0 text-amber-500" />
             <p>
-              SQL runs with the connected PostgreSQL role&apos;s permissions.
-              CREATE, ALTER, DROP and data changes are executed directly.
+              {t("SQL runs with the connected PostgreSQL role's permissions. CREATE, ALTER, DROP and data changes are executed directly.")}
             </p>
           </div>
         </Panel>
@@ -495,7 +496,7 @@ export default function SqlEditorPage() {
         <Panel className="mt-4 overflow-hidden">
           <div
             role="tablist"
-            aria-label="SQL output panels"
+            aria-label={t("SQL output panels")}
             className="flex items-center gap-1 border-b border-[var(--border)] px-3 pt-2"
           >
             <button
@@ -512,7 +513,7 @@ export default function SqlEditorPage() {
               }`}
             >
               <Rows3 size={14} />
-              Results
+              {t("Results")}
               {response && (
                 <span className="rounded-full bg-[var(--panel-3)] px-1.5 py-0.5 text-[10px]">
                   {resultRowCount}
@@ -533,7 +534,7 @@ export default function SqlEditorPage() {
               }`}
             >
               <History size={14} />
-              Query history
+              {t("Query history")}
               {history.length > 0 && (
                 <span className="rounded-full bg-[var(--panel-3)] px-1.5 py-0.5 text-[10px]">
                   {history.length}
@@ -549,11 +550,11 @@ export default function SqlEditorPage() {
               aria-labelledby="sql-results-tab"
             >
               <PanelHeader
-                title="Results"
+                title={t("Results")}
                 description={
                   response
-                    ? `${resultRowCount} rows · ${response.executionTime} ms`
-                    : "Run a query to see results"
+                    ? t("{rows} rows · {time} ms", { rows: resultRowCount, time: response.executionTime })
+                    : t("Run a query to see results")
                 }
                 actions={
                   currentResult && currentResult.columns.length > 0 ? (
@@ -562,7 +563,7 @@ export default function SqlEditorPage() {
                       className="flex items-center gap-1.5 rounded-md border border-[var(--border-2)] px-3 py-2 text-[11px] text-[var(--text-2)] hover:bg-[var(--hover)]"
                     >
                       <Download size={12} />
-                      Export CSV
+                      {t("Export CSV")}
                     </button>
                   ) : undefined
                 }
@@ -571,15 +572,15 @@ export default function SqlEditorPage() {
           {!response && !running && (
             <EmptyState
               icon={Table2}
-              title="No query results"
-              description="Write SQL above and press Run. Use the help button for SQL recipes."
+              title={t("No query results")}
+              description={t("Write SQL above and press Run. Use the help button for SQL recipes.")}
             />
           )}
 
           {running && (
             <div className="flex items-center justify-center gap-3 px-5 py-16 text-xs text-[var(--muted)]">
               <RefreshCw size={16} className="animate-spin" />
-              Executing query...
+              {t("Executing query...")}
             </div>
           )}
 
@@ -598,7 +599,7 @@ export default function SqlEditorPage() {
                   >
                     <span className="font-mono">{result.command || "QUERY"}</span>
                     <span className="text-[10px] opacity-70">
-                      {result.rowCount ?? 0} rows
+                      {t("{count} rows", { count: result.rowCount ?? 0 })}
                     </span>
                   </button>
                 ))}
@@ -606,8 +607,7 @@ export default function SqlEditorPage() {
 
               {currentResult?.truncated && (
                 <div className="border-b border-amber-500/20 bg-amber-500/10 px-5 py-2 text-[11px] text-amber-300">
-                  Result truncated to the first 500 rows. Limit your query for
-                  the full data set.
+                  {t("Result truncated to the first 500 rows. Limit your query for the full data set.")}
                 </div>
               )}
 
@@ -658,8 +658,7 @@ export default function SqlEditorPage() {
                             colSpan={currentResult.columns.length + 1}
                             className="px-5 py-12 text-center text-[var(--muted)]"
                           >
-                            Command completed successfully with no returned
-                            rows.
+                            {t("Command completed successfully with no returned rows.")}
                           </td>
                         </tr>
                       )}
@@ -668,9 +667,9 @@ export default function SqlEditorPage() {
                 ) : (
                   <div className="flex items-center justify-center gap-2 px-5 py-12 text-xs text-[var(--accent)]">
                     <CheckCircle2 size={16} />
-                    {currentResult?.command || "Command"} completed successfully
+                    {currentResult?.command || t("Command")} {t("completed successfully")}
                     {currentResult?.rowCount !== null
-                      ? ` · ${currentResult?.rowCount ?? 0} rows affected`
+                      ? ` · ${t("{count} rows affected", { count: currentResult?.rowCount ?? 0 })}`
                       : ""}
                   </div>
                 )}
@@ -679,7 +678,7 @@ export default function SqlEditorPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-4 py-2.5 text-[10px] text-[var(--muted-3)]">
                 <span className="flex items-center gap-1.5">
                   <Rows3 size={11} />
-                  {currentResult?.rowCount ?? 0} rows
+                  {t("{count} rows", { count: currentResult?.rowCount ?? 0 })}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Database size={11} />
@@ -697,14 +696,14 @@ export default function SqlEditorPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3">
                 <p className="text-xs text-[var(--muted)]">
-                  Select a saved query to load it back into the editor.
+                  {t("Select a saved query to load it back into the editor.")}
                 </p>
                 {history.length > 0 && (
                   <button
                     onClick={() => persistHistory([])}
                     className="text-[11px] text-[var(--muted)] hover:text-red-400"
                   >
-                    Clear history
+                    {t("Clear history")}
                   </button>
                 )}
               </div>
@@ -728,7 +727,7 @@ export default function SqlEditorPage() {
                       )}
                       <span>{item.database}</span>
                       <span>·</span>
-                      <span>{new Date(item.ranAt).toLocaleString()}</span>
+                      <span>{new Intl.DateTimeFormat(locale === "hr" ? "hr-HR" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.ranAt))}</span>
                       {item.duration !== null && <span>· {item.duration} ms</span>}
                     </div>
                     <p className="mt-1.5 whitespace-pre-wrap break-words font-mono text-xs leading-5 text-[var(--text-2)]">
@@ -740,8 +739,8 @@ export default function SqlEditorPage() {
                 {history.length === 0 && (
                   <EmptyState
                     icon={History}
-                    title="No query history"
-                    description="Executed queries will appear here and stay in this browser."
+                    title={t("No query history")}
+                    description={t("Executed queries will appear here and stay in this browser.")}
                   />
                 )}
               </div>
@@ -751,8 +750,8 @@ export default function SqlEditorPage() {
 
         {recipesOpen && (
           <Modal
-            title="SQL recipes"
-            description="Choose a template to load it into the SQL editor. Review and adjust it before running."
+            title={t("SQL recipes")}
+            description={t("Choose a template to load it into the SQL editor. Review and adjust it before running.")}
             onClose={() => setRecipesOpen(false)}
             maxWidth="max-w-3xl"
           >
@@ -764,7 +763,7 @@ export default function SqlEditorPage() {
                   <section key={group.name}>
                     <div className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-3)]">
                       <GroupIcon size={14} />
-                      {group.name}
+                      {t(group.name)}
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {group.templates.map((template) => (
@@ -779,14 +778,14 @@ export default function SqlEditorPage() {
                           className="rounded-lg border border-[var(--border)] p-3 text-left transition hover:border-[var(--accent)]/50 hover:bg-[var(--hover)]"
                         >
                           <span className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--text-2)]">
-                            {template.name}
+                            {t(template.name)}
                             <ChevronRight
                               size={14}
                               className="shrink-0 text-[var(--muted-3)]"
                             />
                           </span>
                           <span className="mt-1 block text-[10px] leading-4 text-[var(--muted-3)]">
-                            {template.detail}
+                            {t(template.detail)}
                           </span>
                         </button>
                       ))}

@@ -25,6 +25,7 @@ import {
 import AppShell from "@/components/app-shell";
 import TableRlsPanel from "@/components/table-rls-panel";
 import TableStructurePanel from "@/components/table-structure-panel";
+import { useI18n } from "@/lib/i18n";
 
 type TableInfo = {
   schema: string;
@@ -96,6 +97,7 @@ const operators = [
 ];
 
 export default function TableEditorPage() {
+  const { t } = useI18n();
   const [databases, setDatabases] = useState<DatabaseInfo[]>([]);
   const [tables, setTables] = useState<TableInfo[]>([]);
   const [schemas, setSchemas] = useState<string[]>([]);
@@ -148,7 +150,7 @@ export default function TableEditorPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Failed to load databases.");
+        throw new Error(result.error || t("Failed to load databases."));
       }
 
       const list: DatabaseInfo[] = result.databases || [];
@@ -165,12 +167,12 @@ export default function TableEditorPage() {
       });
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not load databases.",
+        err instanceof Error ? t(err.message) : t("Could not load databases."),
       );
     } finally {
       setLoadingDatabases(false);
     }
-  }, []);
+  }, [t]);
 
   const loadTables = useCallback(async (databaseName: string) => {
     setLoadingTables(true);
@@ -185,7 +187,7 @@ export default function TableEditorPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Failed to load tables.");
+        throw new Error(result.error || t("Failed to load tables."));
       }
 
       const list: TableInfo[] = result.tables || [];
@@ -214,12 +216,12 @@ export default function TableEditorPage() {
       });
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not load tables.",
+        err instanceof Error ? t(err.message) : t("Could not load tables."),
       );
     } finally {
       setLoadingTables(false);
     }
-  }, []);
+  }, [t]);
 
   const loadData = useCallback(
     async (table: TableInfo, offset = 0, manual = false) => {
@@ -245,7 +247,7 @@ export default function TableEditorPage() {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(result.error || "Failed to load table data.");
+          throw new Error(result.error || t("Failed to load table data."));
         }
 
         setData(result);
@@ -253,14 +255,14 @@ export default function TableEditorPage() {
         setEditingCell(null);
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "Could not load table data.",
+          err instanceof Error ? t(err.message) : t("Could not load table data."),
         );
       } finally {
         setLoadingData(false);
         setRefreshing(false);
       }
     },
-    [database],
+    [database, t],
   );
 
   useEffect(() => {
@@ -421,7 +423,7 @@ export default function TableEditorPage() {
   function startEditing(rowIndex: number, column: string) {
     if (!data?.editable) {
       setError(
-        "This table has no primary key. Add one to edit, insert or delete rows safely.",
+        t("This table has no primary key. Add one to edit, insert or delete rows safely."),
       );
       return;
     }
@@ -440,7 +442,7 @@ export default function TableEditorPage() {
     if (!row) return;
 
     if (!data.editable) {
-      setError("This table has no primary key, so cells cannot be edited.");
+      setError(t("This table has no primary key, so cells cannot be edited."));
       return;
     }
 
@@ -464,10 +466,10 @@ export default function TableEditorPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not update the row.");
+        throw new Error(result.error || t("Could not update the row."));
       }
 
-      setMessage(result.message || "Row updated.");
+      setMessage(t(result.message || "Row updated."));
       setEditingCell(null);
       setData((current) =>
         current
@@ -480,7 +482,7 @@ export default function TableEditorPage() {
           : current,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update the row.");
+      setError(err instanceof Error ? t(err.message) : t("Could not update the row."));
     } finally {
       setBusy(false);
     }
@@ -570,14 +572,14 @@ export default function TableEditorPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not insert the row.");
+        throw new Error(result.error || t("Could not insert the row."));
       }
 
-      setMessage(result.message || "Row inserted.");
+      setMessage(t(result.message || "Row inserted."));
       setShowInsert(false);
       await loadData(selectedTable, data.offset);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not insert the row.");
+      setError(err instanceof Error ? t(err.message) : t("Could not insert the row."));
     } finally {
       setBusy(false);
     }
@@ -602,12 +604,12 @@ export default function TableEditorPage() {
     const tableName = newTable.name.trim();
 
     if (!tableName) {
-      setError("Enter a table name.");
+      setError(t("Enter a table name."));
       return;
     }
 
     if (newColumns.some((column) => !column.name.trim() || !column.type.trim())) {
-      setError("Every column needs a name and a type.");
+      setError(t("Every column needs a name and a type."));
       return;
     }
 
@@ -636,10 +638,10 @@ export default function TableEditorPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || "Could not create the table.");
+        throw new Error(result.error || t("Could not create the table."));
       }
 
-      setMessage(result.message || "Table created.");
+      setMessage(t(result.message || "Table created."));
       setShowCreateTable(false);
       setSchema(newTable.schema);
       await loadTables(database);
@@ -651,7 +653,7 @@ export default function TableEditorPage() {
       setActiveTab("data");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not create the table.",
+        err instanceof Error ? t(err.message) : t("Could not create the table."),
       );
     } finally {
       setTableBusy(false);
@@ -662,7 +664,7 @@ export default function TableEditorPage() {
     if (!selectedTable) return;
 
     const confirmed = window.confirm(
-      `Drop table ${selectedTable.schema}.${selectedTable.name}?\n\nAll rows and the table definition will be deleted permanently.`,
+      t("Drop table {table}?\n\nAll rows and the table definition will be deleted permanently.", { table: `${selectedTable.schema}.${selectedTable.name}` }),
     );
 
     if (!confirmed) return;
@@ -687,12 +689,12 @@ export default function TableEditorPage() {
         throw new Error(result.error || "Could not drop the table.");
       }
 
-      setMessage(result.message || "Table dropped.");
+      setMessage(t(result.message || "Table dropped."));
       setSelectedTable(null);
       setData(null);
       await loadTables(database);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not drop the table.");
+      setError(err instanceof Error ? t(err.message) : t("Could not drop the table."));
     } finally {
       setTableBusy(false);
     }
@@ -702,7 +704,7 @@ export default function TableEditorPage() {
     if (!selectedTable || !data) return;
 
     if (!data.editable) {
-      setError("This table has no primary key, so rows cannot be deleted.");
+      setError(t("This table has no primary key, so rows cannot be deleted."));
       return;
     }
 
@@ -713,7 +715,7 @@ export default function TableEditorPage() {
     if (!rows.length) return;
 
     const confirmed = window.confirm(
-      `Delete ${rows.length} selected row${rows.length === 1 ? "" : "s"}?\n\nThis action cannot be undone.`,
+      t("Delete {count} selected rows?\n\nThis action cannot be undone.", { count: rows.length }),
     );
 
     if (!confirmed) return;
@@ -740,11 +742,11 @@ export default function TableEditorPage() {
         throw new Error(result.error || "Could not delete rows.");
       }
 
-      setMessage(result.message || "Rows deleted.");
+      setMessage(t(result.message || "Rows deleted."));
       setSelectedRows([]);
       await loadData(selectedTable, data.offset);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete rows.");
+      setError(err instanceof Error ? t(err.message) : t("Could not delete rows."));
     } finally {
       setBusy(false);
     }
@@ -800,11 +802,11 @@ export default function TableEditorPage() {
         <div className="border-b border-[var(--border-3)] p-5">
           <div className="mb-4 flex items-center gap-2">
             <Database size={18} className="text-[var(--accent)]" />
-            <span className="text-sm font-semibold">Table Editor</span>
+            <span className="text-sm font-semibold">{t("Table Editor")}</span>
           </div>
 
           <label className="mb-2 block text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-3)]">
-            Database
+            {t("Database")}
           </label>
 
           <select
@@ -824,7 +826,7 @@ export default function TableEditorPage() {
           </select>
 
           <label className="mb-2 mt-4 block text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-3)]">
-            Schema
+            {t("Schema")}
           </label>
 
           <select
@@ -843,19 +845,19 @@ export default function TableEditorPage() {
 
         <div className="flex items-center justify-between px-4 pb-2 pt-5">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
-            Tables
+            {t("Tables")}
           </span>
           <div className="flex items-center gap-2">
             <button
               onClick={openCreateTable}
-              title="Create table"
+              title={t("Create table")}
               className="flex items-center gap-1 text-[10px] font-medium text-[var(--accent)] hover:text-[var(--accent-soft)]"
             >
-              <Plus size={12} /> New
+              <Plus size={12} /> {t("New")}
             </button>
             <button
               onClick={() => loadTables(database)}
-              title="Refresh tables"
+              title={t("Refresh tables")}
               className="text-[var(--muted)] hover:text-[var(--fg-strong)]"
             >
               <RefreshCw size={13} />
@@ -872,7 +874,7 @@ export default function TableEditorPage() {
             <input
               value={tableSearch}
               onChange={(event) => setTableSearch(event.target.value)}
-              placeholder="Find a table..."
+              placeholder={t("Find a table...")}
               className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] py-2 pl-8 pr-2 text-xs outline-none focus:border-[var(--accent)]/60"
             />
           </div>
@@ -880,7 +882,7 @@ export default function TableEditorPage() {
 
         <div className="flex-1 overflow-y-auto px-2">
           {loadingTables && (
-            <p className="p-3 text-xs text-[var(--muted)]">Loading...</p>
+            <p className="p-3 text-xs text-[var(--muted)]">{t("Loading...")}</p>
           )}
 
           {filteredTables.map((table) => {
@@ -910,14 +912,14 @@ export default function TableEditorPage() {
 
           {!loadingTables && filteredTables.length === 0 && (
             <p className="p-3 text-center text-xs text-[var(--muted-3)]">
-              No tables found
+              {t("No tables found")}
             </p>
           )}
         </div>
 
         <div className="border-t border-[var(--border-3)] p-4 text-[10px] text-[var(--muted-3)]">
-          PostgreSQL Manager
-          <div className="mt-1 text-[var(--accent)]">Connected to local server</div>
+          {t("PostgreSQL Manager")}
+          <div className="mt-1 text-[var(--accent)]">{t("Connected to local server")}</div>
         </div>
       </aside>
 
@@ -932,7 +934,7 @@ export default function TableEditorPage() {
               className="hidden text-[var(--muted-3)] sm:block"
             />
             <span className="truncate font-semibold">
-              {selectedTable?.name || "Select a table"}
+              {selectedTable?.name || t("Select a table")}
             </span>
           </div>
 
@@ -956,7 +958,7 @@ export default function TableEditorPage() {
               }}
               className="min-w-0 max-w-[150px] flex-1 rounded-md border border-[var(--border-2)] bg-[var(--bg)] px-2 py-2 text-xs lg:hidden sm:flex-none"
             >
-              <option value="">Tables...</option>
+              <option value="">{t("Tables...")}</option>
               {filteredTables.map((table) => (
                 <option
                   key={`${table.schema}.${table.name}`}
@@ -969,18 +971,18 @@ export default function TableEditorPage() {
 
             <button
               onClick={openCreateTable}
-              aria-label="Create table"
+              aria-label={t("Create table")}
               className="flex items-center gap-1.5 rounded-md border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-3 py-2 text-xs font-medium text-[var(--accent-soft)] hover:bg-[var(--accent)]/20"
             >
               <Plus size={13} />
-              <span className="hidden sm:inline">New table</span>
+              <span className="hidden sm:inline">{t("New table")}</span>
             </button>
 
             <button
               onClick={dropTable}
               disabled={!selectedTable || tableBusy}
-              title="Drop table"
-              aria-label="Drop table"
+              title={t("Drop table")}
+              aria-label={t("Drop table")}
               className="rounded-md border border-red-500/30 p-2 text-red-400 hover:bg-red-500/10 disabled:opacity-40"
             >
               <Trash2 size={14} />
@@ -992,8 +994,8 @@ export default function TableEditorPage() {
                 loadData(selectedTable, data?.offset ?? 0, true)
               }
               disabled={!selectedTable || refreshing}
-              title="Refresh data"
-              aria-label="Refresh data"
+              title={t("Refresh data")}
+              aria-label={t("Refresh data")}
               className="rounded-md border border-[var(--border-2)] p-2 text-[var(--muted)] hover:bg-[var(--hover)] disabled:opacity-40"
             >
               <RefreshCw
@@ -1005,21 +1007,21 @@ export default function TableEditorPage() {
             <button
               onClick={exportCSV}
               disabled={!data}
-              aria-label="Export rows as CSV"
+              aria-label={t("Export rows as CSV")}
               className="flex items-center gap-2 rounded-md border border-[var(--border-2)] px-3 py-2 text-xs text-[var(--text-2)] hover:bg-[var(--hover)] disabled:opacity-40"
             >
               <Download size={13} />
-              <span className="hidden sm:inline">Export</span>
+              <span className="hidden sm:inline">{t("Export")}</span>
             </button>
 
             <button
               onClick={openInsertDialog}
               disabled={!data}
-              aria-label="Insert row"
+              aria-label={t("Insert row")}
               className="flex items-center gap-2 rounded-md bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)] disabled:opacity-40"
             >
               <Plus size={14} />
-              <span className="hidden sm:inline">Insert</span>
+              <span className="hidden sm:inline">{t("Insert")}</span>
             </button>
           </div>
         </header>
@@ -1028,12 +1030,12 @@ export default function TableEditorPage() {
           {/* TITLE */}
           <div className="mb-5">
             <h1 className="text-xl font-semibold">
-              {selectedTable?.name || "Table Editor"}
+              {selectedTable?.name || t("Table Editor")}
             </h1>
             <p className="mt-1 text-xs text-[var(--muted)]">
               {selectedTable
-                ? `${selectedTable.schema}.${selectedTable.name} · ${data?.total ?? "—"} rows`
-                : "Select a table to explore its data."}
+                ? t("{table} · {count} rows", { table: `${selectedTable.schema}.${selectedTable.name}`, count: data?.total ?? "—" })
+                : t("Select a table to explore its data.")}
             </p>
           </div>
 
@@ -1068,7 +1070,7 @@ export default function TableEditorPage() {
             >
               <span className="flex items-center gap-2">
                 <Table2 size={14} />
-                Data
+                {t("Data")}
               </span>
             </button>
 
@@ -1082,7 +1084,7 @@ export default function TableEditorPage() {
             >
               <span className="flex items-center gap-2">
                 <Columns3 size={14} />
-                Structure
+                {t("Structure")}
               </span>
             </button>
 
@@ -1096,7 +1098,7 @@ export default function TableEditorPage() {
             >
               <span className="flex items-center gap-2">
                 <Shield size={14} />
-                RLS &amp; Policies
+                {t("RLS & Policies")}
               </span>
             </button>
           </div>
@@ -1116,7 +1118,7 @@ export default function TableEditorPage() {
                       onChange={(event) =>
                         setGlobalSearch(event.target.value)
                       }
-                      placeholder="Search rows..."
+                      placeholder={t("Search rows...")}
                       className="w-[210px] rounded-md border border-[var(--border-2)] bg-[var(--panel)] py-2 pl-8 pr-3 text-xs outline-none focus:border-[var(--accent)]/60"
                     />
                   </div>
@@ -1130,7 +1132,7 @@ export default function TableEditorPage() {
                     }`}
                   >
                     <Filter size={13} />
-                    Filters
+                    {t("Filters")}
                     {filters.length > 0 && (
                       <span className="rounded bg-[var(--accent)]/20 px-1.5 text-[var(--accent)]">
                         {filters.length}
@@ -1152,7 +1154,7 @@ export default function TableEditorPage() {
                     className="flex items-center gap-2 rounded-md border border-[var(--border-2)] px-3 py-2 text-xs text-[var(--text-2)] hover:bg-[var(--hover)]"
                   >
                     <ArrowDownUp size={13} />
-                    Sort
+                    {t("Sort")}
                   </button>
 
                   <button
@@ -1163,13 +1165,13 @@ export default function TableEditorPage() {
                     }}
                     className="rounded-md px-2 py-2 text-xs text-[var(--muted)] hover:text-[var(--fg-strong)]"
                   >
-                    Reset
+                    {t("Reset")}
                   </button>
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
                   <Activity size={13} className="text-[var(--accent)]" />
-                  {visibleRows.length} rows shown
+                  {t("{count} rows shown", { count: visibleRows.length })}
                 </div>
               </div>
 
@@ -1177,10 +1179,7 @@ export default function TableEditorPage() {
                 <div className="mb-3 flex items-start gap-2 rounded-md border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-300">
                   <KeyRound size={14} className="mt-0.5 shrink-0" />
                   <span>
-                    This table has no primary key. Cells, rows and selection
-                    are read-only here because updates and deletes cannot be
-                    matched safely. Add a primary key in the SQL Editor to
-                    enable editing.
+                    {t("This table has no primary key. Cells, rows and selection are read-only here because updates and deletes cannot be matched safely. Add a primary key in the SQL Editor to enable editing.")}
                   </span>
                 </div>
               )}
@@ -1189,13 +1188,13 @@ export default function TableEditorPage() {
               {showFilters && (
                 <div className="mb-4 rounded-lg border border-[var(--border-2)] bg-[var(--panel)] p-4">
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="text-xs font-semibold">Filters</span>
+                    <span className="text-xs font-semibold">{t("Filters")}</span>
                     <button
                       onClick={addFilter}
                       className="flex items-center gap-1 text-xs text-[var(--accent)]"
                     >
                       <Plus size={13} />
-                      Add filter
+                      {t("Add filter")}
                     </button>
                   </div>
 
@@ -1241,7 +1240,7 @@ export default function TableEditorPage() {
                           onChange={(event) =>
                             updateFilter(index, "value", event.target.value)
                           }
-                          placeholder="Value"
+                          placeholder={t("Value")}
                           className="min-w-[120px] rounded-md border border-[var(--border-2)] bg-[var(--bg)] px-3 py-2 text-xs outline-none"
                         />
                       )}
@@ -1261,7 +1260,7 @@ export default function TableEditorPage() {
 
                   {filters.length === 0 && (
                     <p className="text-xs text-[var(--muted-3)]">
-                      No filters added.
+                      {t("No filters added.")}
                     </p>
                   )}
                 </div>
@@ -1271,7 +1270,7 @@ export default function TableEditorPage() {
               {selectedRows.length > 0 && (
                 <div className="mb-3 flex items-center justify-between rounded-md border border-[var(--accent)]/20 bg-[var(--accent)]/5 p-3">
                   <span className="text-xs text-[var(--accent)]">
-                    {selectedRows.length} rows selected
+                    {t("{count} rows selected", { count: selectedRows.length })}
                   </span>
 
                   <button
@@ -1280,7 +1279,7 @@ export default function TableEditorPage() {
                     className="flex items-center gap-2 rounded-md border border-red-500/20 px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Trash2 size={13} />
-                    {busy ? "Deleting..." : "Delete selected"}
+                    {busy ? t("Deleting...") : t("Delete selected")}
                   </button>
                 </div>
               )}
@@ -1333,7 +1332,7 @@ export default function TableEditorPage() {
                                 <KeyRound
                                   size={10}
                                   className="text-[var(--accent)]"
-                                  aria-label="Primary key"
+                                  aria-label={t("Primary key")}
                                 />
                               )}
                               <span className="text-[10px] font-normal text-[var(--muted-3)]">
@@ -1369,7 +1368,7 @@ export default function TableEditorPage() {
                               size={18}
                               className="mx-auto mb-3 animate-spin"
                             />
-                            Loading rows...
+                            {t("Loading rows...")}
                           </td>
                         </tr>
                       )}
@@ -1403,8 +1402,8 @@ export default function TableEditorPage() {
                                 className="min-w-[150px] max-w-[320px] cursor-cell border-r border-[var(--border-3)] px-5 py-3 text-[var(--text-2)]"
                                 title={
                                   data?.editable
-                                    ? "Double click to edit. Leave empty to set NULL."
-                                    : "Read-only: table has no primary key"
+                                    ? t("Double click to edit. Leave empty to set NULL.")
+                                    : t("Read-only: table has no primary key")
                                 }
                               >
                                 {editingCell?.rowIndex === rowIndex &&
@@ -1449,7 +1448,7 @@ export default function TableEditorPage() {
                             colSpan={(data?.columns.length || 0) + 2}
                             className="px-5 py-16 text-center text-xs text-[var(--muted)]"
                           >
-                            No rows found.
+                            {t("No rows found.")}
                           </td>
                         </tr>
                       )}
@@ -1461,8 +1460,8 @@ export default function TableEditorPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-2)] px-4 py-3">
                   <div className="text-[11px] text-[var(--muted)]">
                     {data
-                      ? `${data.total} total rows · Page ${currentPage} of ${totalPages}`
-                      : "No data"}
+                      ? t("{count} total rows · Page {page} of {pages}", { count: data.total, page: currentPage, pages: totalPages })
+                      : t("No data")}
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -1512,7 +1511,7 @@ export default function TableEditorPage() {
 
           {activeTab !== "data" && !selectedTable && (
             <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-8 text-center text-xs text-[var(--muted)]">
-              Select a table to manage its structure and row-level security.
+              {t("Select a table to manage its structure and row-level security.")}
             </div>
           )}
         </div>
@@ -1525,9 +1524,9 @@ export default function TableEditorPage() {
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[var(--border-2)] bg-[var(--panel)] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border-2)] p-5">
               <div>
-                <h2 className="text-base font-semibold">Create table</h2>
+                <h2 className="text-base font-semibold">{t("Create table")}</h2>
                 <p className="mt-1 text-xs text-[var(--muted)]">
-                  New table in {database} · {newTable.schema}
+                  {t("New table in")} {database} · {newTable.schema}
                 </p>
               </div>
 
@@ -1543,7 +1542,7 @@ export default function TableEditorPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="mb-2 block text-xs font-medium text-[var(--text-2)]">
-                    Schema
+                    {t("Schema")}
                   </span>
                   <select
                     value={newTable.schema}
@@ -1565,7 +1564,7 @@ export default function TableEditorPage() {
 
                 <label className="block">
                   <span className="mb-2 block text-xs font-medium text-[var(--text-2)]">
-                    Table name
+                    {t("Table name")}
                   </span>
                   <input
                     autoFocus
@@ -1585,7 +1584,7 @@ export default function TableEditorPage() {
               <div className="rounded-md border border-[var(--border-2)]">
                 <div className="flex items-center justify-between border-b border-[var(--border-2)] px-3 py-2.5">
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
-                    Columns
+                    {t("Columns")}
                   </span>
                   <button
                     onClick={() =>
@@ -1593,7 +1592,7 @@ export default function TableEditorPage() {
                     }
                     className="flex items-center gap-1 text-[11px] text-[var(--accent)]"
                   >
-                    <Plus size={12} /> Add column
+                    <Plus size={12} /> {t("Add column")}
                   </button>
                 </div>
 
@@ -1630,7 +1629,7 @@ export default function TableEditorPage() {
                         }
                         disabled={newColumns.length === 1}
                         className="justify-self-end rounded border border-[var(--border-2)] p-2 text-[var(--muted)] hover:text-red-400 disabled:opacity-30"
-                        title="Remove column"
+                        title={t("Remove column")}
                       >
                         <Trash2 size={13} />
                       </button>
@@ -1650,7 +1649,7 @@ export default function TableEditorPage() {
                             }
                             className="accent-[#3ecf8e]"
                           />
-                          Primary key
+                          {t("Primary key")}
                         </label>
 
                         <label className="flex items-center gap-1.5">
@@ -1665,7 +1664,7 @@ export default function TableEditorPage() {
                             }
                             className="accent-[#3ecf8e] disabled:opacity-40"
                           />
-                          Nullable
+                          {t("Nullable")}
                         </label>
 
                         <label className="flex items-center gap-1.5">
@@ -1677,7 +1676,7 @@ export default function TableEditorPage() {
                             }
                             className="accent-[#3ecf8e]"
                           />
-                          Unique
+                          {t("Unique")}
                         </label>
 
                         <input
@@ -1687,7 +1686,7 @@ export default function TableEditorPage() {
                               defaultValue: event.target.value,
                             })
                           }
-                          placeholder="Default: now(), 0, 'text'"
+                          placeholder={t("Default: now(), 0, 'text'")}
                           className="min-w-[180px] flex-1 rounded border border-[var(--border-2)] bg-[var(--panel)] px-2.5 py-1.5 font-mono text-[11px] outline-none focus:border-[var(--accent)]/60"
                         />
                       </div>
@@ -1731,7 +1730,7 @@ export default function TableEditorPage() {
                 onClick={() => setShowCreateTable(false)}
                 className="rounded-md border border-[var(--border-2)] px-4 py-2.5 text-xs text-[var(--text-2)]"
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -1740,7 +1739,7 @@ export default function TableEditorPage() {
                 className="flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-contrast)] disabled:opacity-50"
               >
                 <Plus size={14} />
-                {tableBusy ? "Creating..." : "Create table"}
+                {tableBusy ? t("Creating...") : t("Create table")}
               </button>
             </div>
           </div>
@@ -1753,9 +1752,9 @@ export default function TableEditorPage() {
           <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[var(--border-2)] bg-[var(--panel)] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border-2)] p-5">
               <div>
-                <h2 className="text-base font-semibold">Insert row</h2>
+                <h2 className="text-base font-semibold">{t("Insert row")}</h2>
                 <p className="mt-1 text-xs text-[var(--muted)]">
-                  Add a new row to {selectedTable?.name}
+                  {t("Add a new row to")} {selectedTable?.name}
                 </p>
               </div>
 
@@ -1769,9 +1768,8 @@ export default function TableEditorPage() {
 
             <div className="space-y-4 p-5">
               <p className="rounded-md border border-[var(--border-2)] bg-[var(--bg)] p-3 text-[11px] leading-relaxed text-[var(--muted)]">
-                Leave a field blank to use its default value. Type{" "}
-                <span className="font-mono text-[var(--text-2)]">NULL</span> to
-                insert an explicit NULL value.
+                {t("Leave a field blank to use its default value. Type")}{" "}
+                <span className="font-mono text-[var(--text-2)]">NULL</span> {t("to insert an explicit NULL value.")}
               </p>
 
               {data?.columns.map((column) => (
@@ -1783,7 +1781,7 @@ export default function TableEditorPage() {
                     </span>
                     {(column.nullable || column.is_nullable) === "YES" && (
                       <span className="rounded border border-[var(--border-2)] px-1.5 py-0.5 text-[9px] uppercase text-[var(--muted)]">
-                        nullable
+                        {t("nullable")}
                       </span>
                     )}
                   </label>
@@ -1798,15 +1796,15 @@ export default function TableEditorPage() {
                     }
                     placeholder={
                       column.default_value || column.column_default
-                        ? `Default: ${column.default_value || column.column_default}`
-                        : "NULL / value"
+                        ? `${t("Default")}: ${column.default_value || column.column_default}`
+                        : t("NULL / value")
                     }
                     className="w-full rounded-md border border-[var(--border-2)] bg-[var(--bg)] px-3 py-2.5 text-xs outline-none focus:border-[var(--accent)]/60"
                   />
 
                   {(column.default_value || column.column_default) && (
                     <p className="mt-1 truncate text-[10px] text-[var(--muted-3)]">
-                      Default:{" "}
+                      {t("Default")}:{" "}
                       <span className="font-mono">
                         {column.default_value || column.column_default}
                       </span>
@@ -1821,7 +1819,7 @@ export default function TableEditorPage() {
                 onClick={() => setShowInsert(false)}
                 className="rounded-md border border-[var(--border-2)] px-4 py-2.5 text-xs text-[var(--text-2)]"
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -1830,7 +1828,7 @@ export default function TableEditorPage() {
                 className="flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-contrast)] disabled:opacity-50"
               >
                 <Plus size={14} />
-                {busy ? "Inserting..." : "Insert row"}
+                {busy ? t("Inserting...") : t("Insert row")}
               </button>
             </div>
           </div>
