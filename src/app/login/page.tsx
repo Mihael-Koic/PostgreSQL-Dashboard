@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Database, ShieldCheck } from "lucide-react";
-import LoginForm from "./login-form";
+import LoginForm, { DemoButton } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -26,6 +26,7 @@ export default function LoginPage() {
             <div className="text-xs text-[var(--muted)]">
               Connect to your server to continue
             </div>
+            <DemoButton />
           </div>
         </div>
 

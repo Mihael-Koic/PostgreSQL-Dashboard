@@ -47,6 +47,17 @@ export function proxy(request: NextRequest) {
 
   const session = decodeSession(sessionToken(request));
 
+  if (
+    session?.mode === "demo" &&
+    isApi &&
+    pathname !== "/api/auth/logout" &&
+    !pathname.startsWith("/api/demo/")
+  ) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = `/api/demo${pathname.slice("/api".length)}`;
+    return withCors(NextResponse.rewrite(destination));
+  }
+
   if (session && isLoginPage) {
     return NextResponse.redirect(new URL("/", request.url));
   }

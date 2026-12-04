@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Database, Eye, EyeOff, Loader2, Lock, Server } from "lucide-react";
+import {
+  Database,
+  Eye,
+  EyeOff,
+  FlaskConical,
+  Loader2,
+  Lock,
+  Server,
+} from "lucide-react";
 
 type Props = {
   defaults: {
@@ -13,6 +21,58 @@ type Props = {
     ssl: "disable" | "prefer" | "require";
   };
 };
+
+export function DemoButton() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function startDemo() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/auth/demo", { method: "POST" });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Could not start the demo.");
+      }
+
+      router.replace("/");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not start the demo.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="mt-1">
+      <button
+        type="button"
+        onClick={startDemo}
+        disabled={loading}
+        className="inline-flex items-center gap-1.5 rounded px-1 py-1 text-[11px] text-[var(--muted)] transition hover:text-[var(--accent)] disabled:opacity-60"
+      >
+        {loading ? (
+          <Loader2 size={12} className="animate-spin" />
+        ) : (
+          <FlaskConical size={12} />
+        )}
+        {loading ? "Starting demo..." : "Try interactive demo"}
+      </button>
+      <span className="ml-1 text-[10px] text-[var(--muted-3)]">
+        Sample data only
+      </span>
+      {error && (
+        <p role="alert" className="mt-1 text-[11px] text-red-400">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function LoginForm({ defaults }: Props) {
   const router = useRouter();

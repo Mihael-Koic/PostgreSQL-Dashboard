@@ -10,6 +10,7 @@ import {
   CircleHelp,
   Database,
   FileClock,
+  FlaskConical,
   GitBranch,
   HardDrive,
   Languages,
@@ -67,7 +68,13 @@ const navigation: { title: string; items: NavigationItem[] }[] = [
 const allItems = navigation.flatMap((group) => group.items);
 
 type SessionInfo = {
-  session?: { host: string; port: number; database: string; user: string };
+  session?: {
+    host: string;
+    port: number;
+    database: string;
+    user: string;
+    mode?: "demo";
+  };
   role?: { name: string; superuser: boolean } | null;
   server?: { version: string } | null;
 };
@@ -225,7 +232,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
               </span>
             </span>
           </div>
-          <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+          <span
+            className={`h-2 w-2 rounded-full ${
+              session?.session?.mode === "demo"
+                ? "bg-amber-500"
+                : "bg-[var(--accent)]"
+            }`}
+          />
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3">
@@ -300,12 +313,22 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <span className="hidden max-w-[150px] truncate text-sm text-[var(--muted)] sm:block">{database}</span>
             <ChevronRight size={14} className="hidden text-[var(--muted)] sm:block" />
             <span className="max-w-[42vw] truncate text-xs font-medium text-[var(--fg-strong)] sm:max-w-none sm:text-sm">{t(current?.name ?? "Dashboard")}</span>
+            {session?.session?.mode === "demo" && (
+              <span className="flex shrink-0 items-center gap-1 rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[10px] font-medium text-amber-500">
+                <FlaskConical size={12} />
+                Demo sandbox
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-3">
             <span className="hidden items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-xs text-[var(--muted)] lg:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              {hasIssues ? t("Database issues") : t("Connected")}
+              {session?.session?.mode === "demo"
+                ? "Sample data"
+                : hasIssues
+                  ? t("Database issues")
+                  : t("Connected")}
             </span>
 
             <button

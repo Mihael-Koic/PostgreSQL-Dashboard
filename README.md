@@ -113,6 +113,8 @@ npm run dev -- --port 3001
 
 The PostgreSQL server must be reachable **from the application host**. Use a PostgreSQL role with only the permissions you need; some administrative screens require elevated privileges.
 
+To explore the app without a PostgreSQL server, choose **Try interactive demo** on the login screen. Demo changes affect only isolated sample data, SQL mutations are disabled, and the sample data is cleared when you exit the demo.
+
 ### 5. Build and run for production
 
 Set a production `AUTH_SECRET`, configure HTTPS at your reverse proxy, then run:

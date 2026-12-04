@@ -18,6 +18,7 @@ import AppShell from "@/components/app-shell";
 
 type DashboardData = {
   success: boolean;
+  mode?: "demo";
   metrics: {
     databases: number;
     storageBytes: string | number;
@@ -27,6 +28,8 @@ type DashboardData = {
     idleConnections: number;
   };
   server: {
+    host?: string;
+    port?: number;
     database: string;
     version: string;
     maxConnections: number;
@@ -152,7 +155,9 @@ export default function HomePage() {
                   ? "bg-yellow-400"
                   : error
                     ? "bg-red-500"
-                    : "bg-[var(--accent)]"
+                    : data?.mode === "demo"
+                      ? "bg-amber-500"
+                      : "bg-[var(--accent)]"
               }`}
             />
 
@@ -162,18 +167,24 @@ export default function HomePage() {
                   ? "text-yellow-400"
                   : error
                     ? "text-red-400"
-                    : "text-[var(--accent)]"
+                    : data?.mode === "demo"
+                      ? "text-amber-500"
+                      : "text-[var(--accent)]"
               }
             >
               {loading
                 ? "Checking connection"
                 : error
                   ? "Connection error"
-                  : "PostgreSQL connected"}
+                  : data?.mode === "demo"
+                    ? "Interactive demo"
+                    : "PostgreSQL connected"}
             </span>
 
             <span className="text-[var(--muted-3)]">•</span>
-            <span className="text-[var(--muted)]">Local development</span>
+            <span className="text-[var(--muted)]">
+              {data?.mode === "demo" ? "Isolated sample data" : "Local development"}
+            </span>
 
             {data && (
               <>
@@ -265,19 +276,21 @@ export default function HomePage() {
                 <div>
                   <h2 className="text-sm font-semibold">Server status</h2>
                   <p className="mt-1 text-xs text-[var(--muted)]">
-                    PostgreSQL instance information
+                    {data?.mode === "demo"
+                      ? "Sample PostgreSQL instance information"
+                      : "PostgreSQL instance information"}
                   </p>
                 </div>
 
                 <span className="rounded border border-[var(--border-2)] px-2 py-1 text-[10px] text-[var(--muted-2)]">
-                  LOCAL
+                  {data?.mode === "demo" ? "DEMO" : "LOCAL"}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2">
                 {[
-                  ["Server", "postgres-db"],
-                  ["Port", "5432"],
+                  ["Server", data?.server.host || "postgres-db"],
+                  ["Port", String(data?.server.port || 5432)],
                   ["Engine", "PostgreSQL"],
                   ["Version", data?.server.version || "—"],
                   ["Database", data?.server.database || "—"],
@@ -311,14 +324,18 @@ export default function HomePage() {
                       ? "Connecting to PostgreSQL..."
                       : error
                         ? "PostgreSQL connection failed"
-                        : "PostgreSQL connection established"}
+                        : data?.mode === "demo"
+                          ? "Demo environment ready"
+                          : "PostgreSQL connection established"}
                   </div>
 
                   <p className="mt-1 text-[11px] text-[var(--muted-2)]">
                     {error ||
-                      (data
-                        ? `Connected to ${data.server.database}. Server information loaded successfully.`
-                        : "Waiting for server information.")}
+                      (data?.mode === "demo"
+                        ? "This interactive sandbox uses isolated sample data. No PostgreSQL server is connected."
+                        : data
+                          ? `Connected to ${data.server.database}. Server information loaded successfully.`
+                          : "Waiting for server information.")}
                   </p>
                 </div>
               </div>
@@ -534,9 +551,11 @@ export default function HomePage() {
             </span>
 
             <span>
-              {data
-                ? `PostgreSQL ${data.server.version}`
-                : "Waiting for server"}
+              {data?.mode === "demo"
+                ? "Interactive sample data"
+                : data
+                  ? `PostgreSQL ${data.server.version}`
+                  : "Waiting for server"}
             </span>
           </div>
         </div>

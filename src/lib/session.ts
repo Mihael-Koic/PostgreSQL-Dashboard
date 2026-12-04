@@ -13,9 +13,11 @@ export type SessionData = {
   password: string;
   ssl: SslMode;
   iat: number;
+  mode?: "demo";
+  demoId?: string;
 };
 
-export type PublicSession = Omit<SessionData, "password"> & {
+export type PublicSession = Omit<SessionData, "password" | "demoId"> & {
   hasPassword: boolean;
   writable: boolean;
 };
@@ -69,7 +71,13 @@ export function decodeSession(token: string | undefined | null): SessionData | n
       typeof data.port !== "number" ||
       typeof data.database !== "string" ||
       typeof data.user !== "string" ||
-      typeof data.password !== "string"
+      typeof data.password !== "string" ||
+      (data.mode !== undefined && data.mode !== "demo") ||
+      (data.mode === "demo" &&
+        (typeof data.demoId !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+            data.demoId,
+          )))
     ) {
       return null;
     }
@@ -97,6 +105,7 @@ export function publicSession(data: SessionData): PublicSession {
     iat: data.iat,
     hasPassword: data.password.length > 0,
     writable: true,
+    ...(data.mode === "demo" ? { mode: "demo" as const } : {}),
   };
 }
 
